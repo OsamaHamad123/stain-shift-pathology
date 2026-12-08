@@ -1,0 +1,43 @@
+{
+  "gaussian_blur_max_abs_diff_vs_cv2": 1.7053025658242404e-13,
+  "median3_pixels_different_from_cv2": 0,
+  "psnr_db": {
+    "noisy": 17.810268462093465,
+    "gaussian_sigma1.5": 25.61849875194518,
+    "median_3x3": 30.10217548064498,
+    "periodic_noise": 19.419940837134323,
+    "after_notch": 47.36911508033636
+  },
+  "canny_vs_skimage": {
+    "exact_pixel_agreement_of_edge_union": 0.805342052741093,
+    "precision_within_1px": 0.9489640533431776,
+    "recall_within_1px": 0.9591229669433383
+  },
+  "fft2_max_abs_diff_vs_numpy": 4.16500117164066e-09,
+  "fft2_relative_diff_vs_numpy": 1.2310653327934165e-16,
+  "equalize_pixels_different_from_cv2": 0,
+  "otsu": {
+    "ours": 107,
+    "cv2": 107,
+    "components_raw": 154,
+    "components_after_open": 31,
+    "components_after_open_close": 25
+  },
+  "deconvolution_max_abs_diff_vs_skimage_rgb2hed": 2.220446049250313e-16,
+  "macenko_synthetic": {
+    "true_vs_shifted_angle_deg": [
+      10.000000000000012,
+      10.000000000000012
+    ],
+    "estimated_vs_true_angle_deg_reference": [
+      2.5409363955786364,
+      0.5118840369040426
+    ],
+    "estimated_vs_shifted_angle_deg_source": [
+      2.2318571748259872,
+      7.6645001882583195
+    ],
+    "mean_abs_rgb_error_vs_truth_before": 14.441889444986979,
+    "mean_abs_rgb_error_vs_truth_after": 3.9455668131510415
+  }
+}
