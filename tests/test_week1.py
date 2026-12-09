@@ -272,3 +272,27 @@ def test_stain_shift_rotates_estimated_vectors():
     # Haematoxylin moves by about the requested 10 degrees. (Eosin is estimated
     # less well after the shift; see the README.)
     assert 7 < stain.angle_deg(before[0], after[0]) < 13
+
+
+# ---------- part 2: shifts ----------
+
+def test_shifts_keep_shape_and_change_images():
+    import shifts
+    rng = np.random.default_rng(8)
+    tiles = np.stack([synthetic.render(synthetic.concentration_maps(64, rng), synthetic.TRUE_HE, rng=rng)
+                      for _ in range(3)])
+    for name, level in shifts.conditions():
+        out, failed = shifts.apply(tiles, name, level)
+        assert out.shape == tiles.shape and out.dtype == np.uint8 and failed == 0
+        diff = np.abs(out.astype(float) - tiles).mean()
+        assert (diff == 0) == (name == "clean")
+
+
+def test_shift_severity_increases():
+    import shifts
+    rng = np.random.default_rng(9)
+    tiles = np.stack([synthetic.render(synthetic.concentration_maps(64, rng), synthetic.TRUE_HE, rng=rng)
+                      for _ in range(3)])
+    for name in shifts.SHIFTS:
+        d = [np.abs(shifts.apply(tiles, name, lv)[0].astype(float) - tiles).mean() for lv in (1, 2, 3)]
+        assert d[0] < d[1] < d[2], (name, d)

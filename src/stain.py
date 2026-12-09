@@ -92,8 +92,9 @@ def stain_concentrations(rgb: np.ndarray, he: np.ndarray, i0: float = 240.0) -> 
     least-squares sense.
     """
     od = rgb_to_od(rgb.reshape(-1, 3), i0)
-    c, *_ = np.linalg.lstsq(he.T, od.T, rcond=None)
-    return c.T
+    # Same least-squares solution as np.linalg.lstsq(he.T, od.T), via the 3x2
+    # pseudo-inverse, without lstsq's large work arrays on millions of pixels.
+    return od @ np.linalg.pinv(he)
 
 
 def macenko_normalize(rgb: np.ndarray, target_he: np.ndarray = REFERENCE_HE,
@@ -107,6 +108,9 @@ def macenko_normalize(rgb: np.ndarray, target_he: np.ndarray = REFERENCE_HE,
     he = macenko_stain_matrix(rgb, i0, beta, alpha)
     c = stain_concentrations(rgb, he, i0)
     max_c = np.percentile(c, 99, axis=0)
+    if np.any(max_c < 1e-3):
+        # Almost no stain (e.g. empty background): scaling would blow up noise.
+        raise ValueError("too little stain to normalise")
     c = c * (np.asarray(target_max_c) / max_c)
     out = i0 * np.exp(-(c @ unit_rows(target_he)))
     return np.clip(out, 0, 255).reshape(rgb.shape).astype(np.uint8)

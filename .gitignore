@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .venv*/
 .pytest_cache/
+results/week2/train_stdout*.txt
+results/week2/logits/
+results/week2/eval_stdout.txt

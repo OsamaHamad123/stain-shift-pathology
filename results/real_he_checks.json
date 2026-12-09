@@ -42,28 +42,28 @@
   "shift": {
     "degrees": 10.0,
     "stain_scale": 1.3,
-    "tiles_used": 499
+    "tiles_used": 495
   },
   "mean_abs_rgb_error": {
     "shift_vs_original": {
-      "mean": 16.605228034193388,
-      "median": 17.828287760416668
+      "mean": 16.46963630445076,
+      "median": 17.801920572916668
     },
     "macenko_consistency": {
-      "mean": 4.527674652690798,
-      "median": 2.5977376302083335
+      "mean": 3.390645879366583,
+      "median": 2.5923665364583335
     },
     "reinhard_consistency": {
-      "mean": 5.224263468342936,
-      "median": 5.482584635416667
+      "mean": 5.2337392479482325,
+      "median": 5.485026041666667
     },
     "macenko_vs_original": {
-      "mean": 10.635628026887108,
-      "median": 7.346761067708333
+      "mean": 10.35753712252736,
+      "median": 7.28759765625
     },
     "reinhard_vs_original": {
-      "mean": 29.071686830692634,
-      "median": 23.231770833333332
+      "mean": 28.915444483901513,
+      "median": 22.783854166666668
     }
   }
 }
