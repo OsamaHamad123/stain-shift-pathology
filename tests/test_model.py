@@ -76,4 +76,4 @@ def test_robust_parts_are_identity_at_zero_strength():
     x = tiles.permute(0, 3, 1, 2).float()
     assert torch.allclose(model.random_blur(x, max_sigma=0.0), x, atol=1e-3)
     y = model.robust_augment(tiles)
-    assert y.shape == (3, 3, 16, 16) and y.min() >= -0.5 and y.max() <= 0.5
+    assert y.shape == (3, 3, 16, 16) and y.min() >= -0.5 - 1e-5 and y.max() <= 0.5 + 1e-5  # float rounding
