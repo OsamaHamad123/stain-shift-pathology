@@ -22,7 +22,8 @@ Part 3 continues my earlier [selective-prediction study on CIFAR-10](https://git
 
 - **Part 2: stain normalisation is not a free fix; robust augmentation is.** On 7,180 test tiles from other patients, a simulated stain shift drops a plain CNN from 92.7% to 17.4%. Macenko normalisation keeps 90.1% but collapses under blur (14.1%) and JPEG (12.6%). Training with stain-colour, blur and JPEG augmentation (including a GPU JPEG simulator written for this) gives the best clean accuracy (95.7%), stays at 91–95% under mild and medium shifts, and keeps 85.3% under strong sensor noise it never saw in training (plain CNN: 11.9%). Mean ± std over 3 seeds.
 - **Part 3: a confidence threshold is not a safety net under shift, unless the model is robust.** A threshold that gives 0.5% error on validation gives 6.9% on clean test tiles and 18–88% under shift for the plain CNN, which still answers 90–99% of tiles. With robust augmentation the same rule gives 0.9–2.5% error under mild and medium shift (answering 75–89% of tiles). Plain max-softmax ranks errors better than the energy score in 55 of 65 arm × condition pairs, including all 13 for the robust model.
-- **12 image-processing operations written with NumPy only** and checked against OpenCV / scikit-image; **34 tests** run automatically on every push.
+- **Ensembles and model size.** A 3-seed ensemble with test-time flips lifts the robust model's mean accuracy over 13 test conditions from 89.4% to 90.6%. A ResNet-18 trained from scratch (selected on validation) reaches 92.1% and is strongest under the hardest shifts (stain 15°: 85.7%, unseen noise σ 16: 91.2%), but its validation threshold transfers worse (2.7% error on clean test tiles vs 1.4%).
+- **12 image-processing operations written with NumPy only** and checked against OpenCV / scikit-image; **44 tests** run automatically on every push.
 - **Exact or numerically exact agreement** for Gaussian blur (max difference 1.7e-13), median filter, histogram equalisation (0 pixels different), FFT (relative difference 1.2e-16) and H&E colour deconvolution (2.2e-16).
 - **Macenko stain normalisation** cuts the colour error of a stain-shifted synthetic tile from 14.4 to 3.9 (mean absolute RGB error, 0–255), against a known ground truth.
 - **On 495 real H&E tiles** (PathMNIST), a simulated stain shift changes tiles by 16.5 (mean RGB error); after Macenko normalisation the shifted and unshifted tiles differ by a median of 2.6, after Reinhard by 5.5.
@@ -257,6 +258,48 @@ Error on the answered tiles (%) / share answered (%), with the threshold chosen 
 4. **Max softmax ranks errors better than the energy score** in 55 of 65 arm × condition pairs and in all 13 conditions for the robust arm (AURC on clean test: 0.55% vs 1.53%). The 10 exceptions are all on heavily damaged images where accuracy is 12–64% and both scores are poor. This matches what I found on CIFAR-10. Temperature scaling changes AURC very little, because it rarely changes the ranking.
 5. **Confidence alone is a weak shift detector.** Telling clean from shifted test tiles by the robust model's MSP gives AUROC 0.53–0.77: the robust model is, by design, fairly confident on shifted tiles that it still classifies correctly. A deployed system should also check the input itself (for example blur and colour statistics) rather than rely on the classifier's confidence.
 
+### Ensembles, test-time augmentation and model size
+
+[`src/ensemble_tta.py`](src/ensemble_tta.py) averages the softmax of the 3 seeds (ensemble) and of the 8 flips/transposes of each tile (test-time augmentation, TTA). The selective-prediction threshold is again chosen on validation (0.5% error) and applied unchanged. With the same robust augmentation I also trained two bigger networks from scratch, both for 30 epochs instead of 12: a 1.5× wider `SmallCNN` (0.65 M parameters, `--width 1.5`) and a ResNet-18 adapted to 64×64 tiles (3×3 stem, no max pooling, 11.2 M parameters, `--model resnet18`; 26–28 min per seed). **The final model is chosen on validation accuracy, not test:** ResNet-18 has the highest, by a small margin over the wide CNN (mean of 3 seeds: 98.93% vs 98.77% wide and 98.01% small).
+
+Test accuracy (%) of the robust arm ([`results/week3/`](results/week3/)); "single" is the mean of 3 seeds, "ens.+TTA" one ensemble of the 3 seeds; best per row in bold:
+
+| condition | small, single | small, ens.+TTA | wide, ens.+TTA | ResNet-18, single | ResNet-18, ens.+TTA |
+|---|---|---|---|---|---|
+| validation | 98.0 | 98.2 | 98.9 | 98.9 | 99.1 |
+| test, clean | 95.7 | **96.2** | 95.9 | 95.5 | 95.9 |
+| stain 5° ×1.1 | 95.1 | 95.8 | **96.0** | 94.6 | 95.3 |
+| stain 10° ×1.3 | 90.9 | 92.9 | **93.9** | 92.4 | 93.6 |
+| stain 15° ×1.5 | 73.9 | 80.0 | 81.5 | 83.1 | **85.7** |
+| blur σ 0.6 | 94.9 | **95.1** | 94.9 | 94.7 | 95.0 |
+| blur σ 1.0 | 94.0 | 94.4 | **94.9** | 94.2 | 94.7 |
+| blur σ 1.5 | 80.1 | 81.1 | **84.6** | 83.3 | 84.4 |
+| JPEG q 50 | 93.8 | 94.2 | 94.2 | 94.3 | **94.7** |
+| JPEG q 25 | 91.7 | 92.4 | 92.6 | 92.3 | **92.9** |
+| JPEG q 10 | 78.2 | 79.9 | 79.9 | 80.8 | **82.5** |
+| noise σ 4 * | 95.5 | **95.9** | 95.5 | 95.3 | 95.8 |
+| noise σ 8 * | 93.5 | 94.0 | 92.2 | 94.8 | **95.3** |
+| noise σ 16 * | 85.3 | 86.5 | 82.6 | 90.3 | **91.2** |
+| **mean of the 13 test conditions** | 89.4 | 90.6 | 90.7 | 91.2 | **92.1** |
+
+Selective prediction with the ensembles, at the validation threshold: error on answered tiles (%) / share answered (%) / AURC (×10⁻³, lower is better):
+
+| condition | small | wide | ResNet-18 |
+|---|---|---|---|
+| test, clean | 1.4 / 91 / 4.8 | 2.1 / 95 / 4.3 | 2.7 / 96 / 3.3 |
+| stain 10° ×1.3 | 1.5 / 77 / 10.6 | 2.0 / 87 / 7.4 | 3.2 / 91 / 8.9 |
+| stain 15° ×1.5 | 4.7 / 53 / 58.3 | 6.3 / 65 / 49.9 | 6.5 / 78 / 32.7 |
+| blur σ 1.5 | 8.9 / 72 / 58.3 | 8.3 / 83 / 37.9 | 9.8 / 85 / 43.1 |
+| JPEG q 10 | 5.7 / 61 / 56.0 | 8.3 / 73 / 49.7 | 9.7 / 81 / 43.5 |
+| noise σ 16 * | 3.9 / 73 / 26.5 | 7.1 / 74 / 40.5 | 4.0 / 89 / 12.1 |
+
+### What the results say
+
+1. **Ensembling and TTA give small, consistent gains** for the robust model: averaged over the 13 conditions, TTA adds 0.4 points and the 3-seed ensemble 1.0; together 1.2, most on the strongest stain shift (73.9% → 80.0%). For the plain CNN they do nothing useful under shift (stain 10°: 24.4% single, 22.6% ensemble): averaging models that are wrong in the same way does not fix the training data.
+2. **A bigger model helps where the damage is strongest, not on clean tiles.** ResNet-18's ensemble is best in 6 of 13 conditions and gains most at stain 15° (80.0% → 85.7%), JPEG 10 (79.9% → 82.5%) and held-out noise σ 16 (86.5% → 91.2%); on clean test tiles it is slightly below the small ensemble (95.9% vs 96.2%). The wide CNN is in between and mixed. 40× more parameters bought about 1.4 points on average.
+3. **Better ranking, worse promise.** ResNet-18 ranks its errors better (lower AURC in 12 of 13 conditions), yet its validation-chosen threshold transfers worse: 2.7% error on clean test tiles instead of 0.5% (small: 1.4%). It fits the validation tiles more closely (0.9% validation error vs 1.8%), so the threshold is set lower (0.69 vs 0.81) and answers more test tiles. Ranking quality and threshold calibration are different properties; the threshold has to be recalibrated on data from the target site.
+4. **For deployment the small model stays.** The phone app runs one small robust CNN (int8, 0.29 M parameters); ResNet-18 is the most accurate model here but 40× larger, and the ensemble costs 24 forward passes per tile.
+
 ---
 
 ## Repository layout
@@ -274,14 +317,18 @@ src/
   real_he.py        part-1 methods on real PathMNIST tiles (figure 08)
   shifts.py         stain, blur and JPEG shifts at three severities
   normalize_batch.py  Macenko / Reinhard normalisation of whole arrays, targets from training tiles
-  model.py          SmallCNN, augmentation, stain augmentation (hed_jitter), batched prediction
-  train.py          trains one arm for several seeds (part 2)
+  model.py          SmallCNN (with width), ResNet-18 for 64x64, augmentations (stain, robust: stain colour, blur, JPEG simulator), prediction with TTA
+  train.py          trains one arm for several seeds (part 2); --model, --width, --epochs, --tag
   evaluate_shift.py test accuracy under every shift (figure 09, shift_results.json)
   plot_training.py  training curves (figure 10)
   shift_examples.py one tile under every condition (figure 11)
   jpeg_chroma_check.py  4:2:0 vs 4:4:4 JPEG diagnostic
   selective.py      selective-prediction metrics: risk-coverage, AURC, thresholds, ECE, energy, temperature
   selective_analysis.py  part 3 (figures 12-13, results/week3/)
+  ensemble_tta.py   3-seed ensembles and test-time augmentation, accuracy and selective metrics
+  make_report.py    builds the 2-page PDF report (report/report.pdf) from results/*.json
+report/
+  report.pdf        2-page summary of the project
 tests/
   test_week1.py     30 tests against OpenCV / scikit-image and hand-worked cases
   test_model.py     6 tests for the CNN and the augmentations, incl. JPEG simulator vs OpenCV
@@ -312,6 +359,12 @@ python src/plot_training.py         # figure 10
 python src/shift_examples.py        # figure 11
 python src/jpeg_chroma_check.py     # JPEG 4:2:0 vs 4:4:4 check
 python src/selective_analysis.py    # part 3: figures 12-13, seconds
+python src/ensemble_tta.py          # ensembles + TTA for all arms, ~15 min
+python src/train.py --arm robust --seeds 0 1 2 --width 1.5 --epochs 30 --tag _w15e30          # ~25 min per seed
+python src/train.py --arm robust --seeds 0 1 2 --model resnet18 --epochs 30 --tag _r18e30   # ~27 min per seed
+python src/ensemble_tta.py --arms robust --width 1.5 --tag _w15e30
+python src/ensemble_tta.py --arms robust --model resnet18 --tag _r18e30
+python src/make_report.py          # report/report.pdf (needs Chrome or Edge)
 ```
 
 Figures 01–07 need only the sample images that ship with scikit-image. Tested on Python 3.12 (CI) and 3.14 (Windows laptop, PyTorch 2.9.1 + CUDA 12.8, RTX 3050 Laptop GPU 4 GB). Dependencies: NumPy, SciPy, OpenCV (headless), scikit-image, Matplotlib, pytest; PyTorch for part 2.
@@ -321,8 +374,9 @@ Figures 01–07 need only the sample images that ship with scikit-image. Tested 
 - Most of part 1 uses standard test images and synthetic tiles; only section 8 uses real H&E tiles, at 64×64. The synthetic tiles are deliberately simple (ellipses on smooth noise) so that the correct answer is known; they are not a model of real tissue.
 - The coin-counting fix was tuned on the image it is shown on.
 - The implementations favour clarity over speed; OpenCV is much faster.
-- Part 2 uses one small CNN, 64×64 tiles, one dataset and simulated shifts. The stain shift uses the same stain model as Macenko, which flatters Macenko. Real cross-lab data would be the real test.
+- Part 2 uses mostly one small CNN (plus a wider CNN and a ResNet-18 for the robust arm), 64×64 tiles, one dataset and simulated shifts. The stain shift uses the same stain model as Macenko, which flatters Macenko. Real cross-lab data would be the real test.
 - The robust arm was designed after the first four arms had been evaluated on the test shifts, so its numbers on stain, blur and JPEG are optimistic; the held-out noise family and the out-of-range strongest levels are the fairer check. A real second lab or scanner would be the real one.
+- The classifier has no "not tissue" class: it always answers one of the 9 tissue types. In the phone app a photo of a keyboard was classified as adipose tissue, so the app rejects non-tissue images with a separate input check before the classifier. Training with outlier exposure (non-tissue images labelled as "none of the above") would let the model itself abstain.
 - Three seeds give a rough spread, not a confidence interval. All conditions were evaluated on the same 7,180 test tiles.
 - For a few nearly unstained tiles Macenko's scaling overflows (NumPy warnings) and the output saturates to white; such tiles are rare but not excluded.
 

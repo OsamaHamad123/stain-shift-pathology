@@ -1,0 +1,87 @@
+done clean
+C:\Users\OsamaHamad\research\stain-shift-pathology\src\stain.py:115: RuntimeWarning: overflow encountered in exp
+  out = i0 * np.exp(-(c @ unit_rows(target_he)))
+C:\Users\OsamaHamad\research\stain-shift-pathology\src\stain.py:115: RuntimeWarning: overflow encountered in multiply
+  out = i0 * np.exp(-(c @ unit_rows(target_he)))
+done stain1
+done stain2
+done stain3
+done blur1
+done blur2
+done blur3
+done jpeg1
+done jpeg2
+done jpeg3
+done noise1
+done noise2
+done noise3
+none
+  clean    single  92.7 +tta  92.8 ens  93.3 ens+tta  93.2  risk  6.7 cov 99.9
+  stain1   single  47.9 +tta  48.2 ens  50.2 ens+tta  50.4  risk 47.8 cov 95.4
+  stain2   single  24.4 +tta  24.5 ens  22.4 ens+tta  22.6  risk 76.8 cov 96.8
+  stain3   single  17.4 +tta  17.6 ens  15.5 ens+tta  15.7  risk 83.9 cov 96.7
+  blur1    single  73.3 +tta  73.6 ens  73.5 ens+tta  73.8  risk 26.0 cov 99.6
+  blur2    single  49.9 +tta  50.0 ens  51.5 ens+tta  51.6  risk 48.1 cov 99.1
+  blur3    single  37.1 +tta  37.2 ens  38.6 ens+tta  38.7  risk 60.8 cov 98.5
+  jpeg1    single  61.2 +tta  61.1 ens  62.4 ens+tta  62.5  risk 36.8 cov 98.4
+  jpeg2    single  57.6 +tta  57.8 ens  59.1 ens+tta  59.1  risk 39.9 cov 97.6
+  jpeg3    single  34.5 +tta  34.4 ens  34.7 ens+tta  34.6  risk 64.3 cov 94.7
+  noise1   single  80.1 +tta  80.3 ens  84.3 ens+tta  84.1  risk 15.1 cov 98.5
+  noise2   single  37.8 +tta  37.7 ens  37.4 ens+tta  37.0  risk 60.4 cov 92.8
+  noise3   single  11.9 +tta  11.9 ens   8.7 ens+tta   8.8  risk 91.3 cov 98.0
+macenko
+  clean    single  92.1 +tta  92.5 ens  92.7 ens+tta  92.7  risk  2.4 cov 85.7
+  stain1   single  91.3 +tta  91.5 ens  91.9 ens+tta  91.9  risk  2.6 cov 84.4
+  stain2   single  90.7 +tta  91.0 ens  91.2 ens+tta  91.2  risk  2.9 cov 83.6
+  stain3   single  90.1 +tta  90.2 ens  90.6 ens+tta  90.7  risk  3.3 cov 82.6
+  blur1    single  81.7 +tta  82.1 ens  83.2 ens+tta  83.2  risk  7.0 cov 68.9
+  blur2    single  36.6 +tta  36.6 ens  37.1 ens+tta  37.1  risk 56.2 cov 53.6
+  blur3    single  14.1 +tta  14.0 ens  12.9 ens+tta  12.8  risk 86.4 cov 89.2
+  jpeg1    single  32.5 +tta  32.6 ens  32.9 ens+tta  32.9  risk 51.0 cov 37.4
+  jpeg2    single  17.6 +tta  17.4 ens  16.8 ens+tta  16.8  risk 80.6 cov 64.7
+  jpeg3    single  12.6 +tta  12.5 ens  12.1 ens+tta  12.1  risk 87.7 cov 95.4
+  noise1   single  80.3 +tta  80.5 ens  81.7 ens+tta  81.4  risk  9.7 cov 75.2
+  noise2   single  63.8 +tta  64.1 ens  65.7 ens+tta  65.5  risk 23.3 cov 63.6
+  noise3   single  34.4 +tta  34.4 ens  35.4 ens+tta  35.5  risk 53.3 cov 36.3
+reinhard
+  clean    single  92.1 +tta  92.4 ens  92.7 ens+tta  93.0  risk  4.8 cov 94.1
+  stain1   single  63.8 +tta  64.1 ens  65.4 ens+tta  65.7  risk 25.4 cov 74.6
+  stain2   single  40.5 +tta  40.4 ens  41.2 ens+tta  40.8  risk 52.8 cov 69.5
+  stain3   single  29.1 +tta  28.8 ens  29.5 ens+tta  29.3  risk 68.0 cov 75.7
+  blur1    single  81.6 +tta  82.0 ens  82.8 ens+tta  83.1  risk 12.2 cov 86.9
+  blur2    single  49.4 +tta  49.4 ens  49.2 ens+tta  49.2  risk 45.8 cov 82.1
+  blur3    single  35.6 +tta  35.7 ens  36.2 ens+tta  36.1  risk 62.9 cov 84.2
+  jpeg1    single  31.1 +tta  31.0 ens  32.3 ens+tta  32.3  risk 61.5 cov 62.2
+  jpeg2    single  24.4 +tta  24.1 ens  24.7 ens+tta  24.4  risk 73.6 cov 67.7
+  jpeg3    single  16.8 +tta  16.7 ens  16.4 ens+tta  16.4  risk 83.7 cov 81.5
+  noise1   single  58.7 +tta  59.2 ens  59.7 ens+tta  59.7  risk 24.5 cov 60.8
+  noise2   single  31.0 +tta  31.1 ens  33.0 ens+tta  33.1  risk 41.4 cov 33.5
+  noise3   single  16.5 +tta  16.0 ens  21.6 ens+tta  21.7  risk 88.8 cov 13.5
+hedaug
+  clean    single  94.9 +tta  95.1 ens  95.2 ens+tta  95.2  risk  2.8 cov 96.2
+  stain1   single  70.6 +tta  71.7 ens  72.2 ens+tta  73.5  risk 16.8 cov 74.2
+  stain2   single  37.8 +tta  37.7 ens  38.1 ens+tta  38.2  risk 50.2 cov 60.4
+  stain3   single  20.5 +tta  20.6 ens  20.5 ens+tta  20.6  risk 79.0 cov 79.5
+  blur1    single  76.5 +tta  76.6 ens  76.6 ens+tta  76.9  risk 19.7 cov 90.4
+  blur2    single  48.4 +tta  48.3 ens  47.6 ens+tta  47.6  risk 44.7 cov 81.5
+  blur3    single  37.5 +tta  37.5 ens  38.4 ens+tta  38.5  risk 51.6 cov 72.9
+  jpeg1    single  50.5 +tta  50.4 ens  50.7 ens+tta  50.7  risk 47.4 cov 88.9
+  jpeg2    single  43.5 +tta  43.6 ens  44.2 ens+tta  44.3  risk 55.5 cov 88.7
+  jpeg3    single  30.9 +tta  30.9 ens  31.0 ens+tta  30.8  risk 68.6 cov 76.5
+  noise1   single  87.4 +tta  87.9 ens  88.4 ens+tta  88.5  risk  7.1 cov 90.3
+  noise2   single  48.6 +tta  48.6 ens  50.7 ens+tta  50.4  risk 44.6 cov 66.1
+  noise3   single  14.2 +tta  14.1 ens   6.6 ens+tta   6.5  risk 91.6 cov 56.7
+robust
+  clean    single  95.7 +tta  96.0 ens  96.1 ens+tta  96.2  risk  1.4 cov 91.2
+  stain1   single  95.1 +tta  95.4 ens  95.5 ens+tta  95.8  risk  0.9 cov 87.7
+  stain2   single  90.9 +tta  91.4 ens  92.5 ens+tta  92.9  risk  1.5 cov 76.6
+  stain3   single  73.9 +tta  74.8 ens  79.5 ens+tta  80.0  risk  4.7 cov 53.0
+  blur1    single  94.9 +tta  95.0 ens  95.1 ens+tta  95.1  risk  1.9 cov 90.1
+  blur2    single  94.0 +tta  94.1 ens  94.5 ens+tta  94.4  risk  2.1 cov 87.1
+  blur3    single  80.1 +tta  80.5 ens  80.7 ens+tta  81.1  risk  8.9 cov 72.0
+  jpeg1    single  93.8 +tta  94.1 ens  94.2 ens+tta  94.2  risk  2.0 cov 88.1
+  jpeg2    single  91.7 +tta  92.1 ens  92.3 ens+tta  92.4  risk  2.6 cov 82.8
+  jpeg3    single  78.2 +tta  79.0 ens  79.6 ens+tta  79.9  risk  5.7 cov 61.4
+  noise1   single  95.5 +tta  95.7 ens  95.9 ens+tta  95.9  risk  1.2 cov 90.5
+  noise2   single  93.5 +tta  93.8 ens  93.9 ens+tta  94.0  risk  1.5 cov 86.3
+  noise3   single  85.3 +tta  85.7 ens  86.5 ens+tta  86.5  risk  3.9 cov 73.0

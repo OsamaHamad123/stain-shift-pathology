@@ -31,11 +31,12 @@ class SmallCNN(nn.Module):
     """64 -> 32 -> 16 -> 8 pixels with 32, 64, 128 channels, global average
     pooling, dropout, linear classifier. About 0.29 M parameters."""
 
-    def __init__(self, n_classes: int = 9, dropout: float = 0.2):
+    def __init__(self, n_classes: int = 9, dropout: float = 0.2, width: float = 1.0):
         super().__init__()
-        self.features = nn.Sequential(block(3, 32), block(32, 64), block(64, 128))
+        c1, c2, c3 = (int(round(c * width)) for c in (32, 64, 128))
+        self.features = nn.Sequential(block(3, c1), block(c1, c2), block(c2, c3))
         self.head = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(),
-                                  nn.Dropout(dropout), nn.Linear(128, n_classes))
+                                  nn.Dropout(dropout), nn.Linear(c3, n_classes))
 
     def forward(self, x):
         f = self.features(x)
@@ -215,3 +216,63 @@ def robust_augment(batch_uint8: torch.Tensor, generator=None) -> torch.Tensor:
     x = random_blur(x, generator=generator)
     x = random_jpeg(x, generator=generator)
     return x.div_(255.0).sub_(0.5)
+
+
+@torch.no_grad()
+def predict_logprobs_tta(model: nn.Module, tiles: np.ndarray, device, batch: int = 1024) -> np.ndarray:
+    """Test-time augmentation: average the softmax over the 8 flips/transposes
+    of each tile. Returns log of the averaged probabilities (softmax of the
+    result gives the averaged probabilities back)."""
+    model.eval()
+    out = []
+    for i in range(0, len(tiles), batch):
+        x = to_input(torch.from_numpy(tiles[i:i + batch]).to(device))
+        p = 0
+        for t in range(2):
+            xt = x.transpose(2, 3) if t else x
+            for f in ((), (2,), (3,), (2, 3)):
+                p = p + torch.softmax(model(xt.flip(f) if f else xt).float(), 1)
+        out.append(torch.log(p / 8).cpu())
+    return torch.cat(out).numpy()
+
+
+# --- ResNet-18 for 64x64 tiles (about 11 M parameters) -------------------------------
+
+class BasicBlock(nn.Module):
+    def __init__(self, cin: int, cout: int, stride: int):
+        super().__init__()
+        self.c1 = nn.Conv2d(cin, cout, 3, stride, 1, bias=False)
+        self.b1 = nn.BatchNorm2d(cout)
+        self.c2 = nn.Conv2d(cout, cout, 3, 1, 1, bias=False)
+        self.b2 = nn.BatchNorm2d(cout)
+        self.skip = (nn.Sequential() if stride == 1 and cin == cout else
+                     nn.Sequential(nn.Conv2d(cin, cout, 1, stride, bias=False), nn.BatchNorm2d(cout)))
+
+    def forward(self, x):
+        y = torch.relu(self.b1(self.c1(x)))
+        return torch.relu(self.b2(self.c2(y)) + self.skip(x))
+
+
+class ResNet18(nn.Module):
+    """Standard ResNet-18 layout (2-2-2-2 basic blocks, 64-128-256-512
+    channels). A 3x3 stem instead of 7x7 + max pooling, since tiles are only
+    64x64; resolution goes 64 -> 32 -> 16 -> 8 -> 4."""
+
+    def __init__(self, n_classes: int = 9, dropout: float = 0.2):
+        super().__init__()
+        self.stem = nn.Sequential(nn.Conv2d(3, 64, 3, 1, 1, bias=False), nn.BatchNorm2d(64), nn.ReLU(inplace=True))
+        layers, cin = [], 64
+        for cout, stride in ((64, 2), (128, 2), (256, 2), (512, 2)):
+            layers += [BasicBlock(cin, cout, stride), BasicBlock(cout, cout, 1)]
+            cin = cout
+        self.features = nn.Sequential(*layers)
+        self.head = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(dropout), nn.Linear(512, n_classes))
+
+    def forward(self, x):
+        f = self.features(self.stem(x))
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            return self.head(f.float())
+
+
+def build_model(name: str = "small", width: float = 1.0) -> nn.Module:
+    return ResNet18() if name == "resnet18" else SmallCNN(width=width)

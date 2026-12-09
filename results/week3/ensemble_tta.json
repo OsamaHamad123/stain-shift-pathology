@@ -1,0 +1,617 @@
+{
+  "none": {
+    "threshold_ensemble_tta": 0.34479963779449463,
+    "val_ensemble_tta_acc": 0.9958016793282687,
+    "conditions": {
+      "clean": {
+        "single": 0.9266480965645311,
+        "single_tta": 0.928133704735376,
+        "ensemble": 0.9328690807799442,
+        "ensemble_tta": 0.9318941504178273,
+        "ensemble_tta_coverage": 0.9988857938718663,
+        "ensemble_tta_risk": 0.06720580033463464,
+        "ensemble_tta_aurc": 0.009123734331310212
+      },
+      "stain1": {
+        "single": 0.4786908077994429,
+        "single_tta": 0.48249767873723304,
+        "ensemble": 0.5022284122562675,
+        "ensemble_tta": 0.5037604456824513,
+        "ensemble_tta_coverage": 0.9537604456824512,
+        "ensemble_tta_risk": 0.477803738317757,
+        "ensemble_tta_aurc": 0.2939635668216406
+      },
+      "stain2": {
+        "single": 0.24405756731662023,
+        "single_tta": 0.24531104921077065,
+        "ensemble": 0.2243732590529248,
+        "ensemble_tta": 0.2264623955431755,
+        "ensemble_tta_coverage": 0.9678272980501392,
+        "ensemble_tta_risk": 0.7677363649445963,
+        "ensemble_tta_aurc": 0.5606851606661707
+      },
+      "stain3": {
+        "single": 0.173769730733519,
+        "single_tta": 0.17599814298978644,
+        "ensemble": 0.15487465181058496,
+        "ensemble_tta": 0.1572423398328691,
+        "ensemble_tta_coverage": 0.9665738161559888,
+        "ensemble_tta_risk": 0.8390489913544669,
+        "ensemble_tta_aurc": 0.6805355257992199
+      },
+      "blur1": {
+        "single": 0.7327298050139275,
+        "single_tta": 0.7363509749303621,
+        "ensemble": 0.7352367688022284,
+        "ensemble_tta": 0.7377437325905293,
+        "ensemble_tta_coverage": 0.9958217270194986,
+        "ensemble_tta_risk": 0.2598601398601399,
+        "ensemble_tta_aurc": 0.09791061184928751
+      },
+      "blur2": {
+        "single": 0.498514391829155,
+        "single_tta": 0.49995357474466107,
+        "ensemble": 0.5147632311977716,
+        "ensemble_tta": 0.5155988857938719,
+        "ensemble_tta_coverage": 0.9905292479108635,
+        "ensemble_tta_risk": 0.48115860517435316,
+        "ensemble_tta_aurc": 0.3245655544570406
+      },
+      "blur3": {
+        "single": 0.3706128133704736,
+        "single_tta": 0.3719127205199628,
+        "ensemble": 0.3864902506963788,
+        "ensemble_tta": 0.3874651810584958,
+        "ensemble_tta_coverage": 0.9850974930362117,
+        "ensemble_tta_risk": 0.6079457090343561,
+        "ensemble_tta_aurc": 0.522442389292335
+      },
+      "jpeg1": {
+        "single": 0.6120705663881152,
+        "single_tta": 0.6108170844939648,
+        "ensemble": 0.6239554317548747,
+        "ensemble_tta": 0.6247910863509749,
+        "ensemble_tta_coverage": 0.9842618384401114,
+        "ensemble_tta_risk": 0.3677656714305929,
+        "ensemble_tta_aurc": 0.1663847642000493
+      },
+      "jpeg2": {
+        "single": 0.5756267409470752,
+        "single_tta": 0.5778087279480038,
+        "ensemble": 0.5910863509749303,
+        "ensemble_tta": 0.5906685236768803,
+        "ensemble_tta_coverage": 0.9756267409470752,
+        "ensemble_tta_risk": 0.39857244825124916,
+        "ensemble_tta_aurc": 0.1707592654112268
+      },
+      "jpeg3": {
+        "single": 0.34517177344475397,
+        "single_tta": 0.3441968430826369,
+        "ensemble": 0.3469359331476323,
+        "ensemble_tta": 0.34554317548746516,
+        "ensemble_tta_coverage": 0.9472144846796657,
+        "ensemble_tta_risk": 0.6425525657991471,
+        "ensemble_tta_aurc": 0.3916593346616877
+      },
+      "noise1": {
+        "single": 0.8014391829155061,
+        "single_tta": 0.8029712163416899,
+        "ensemble": 0.8427576601671309,
+        "ensemble_tta": 0.8410863509749303,
+        "ensemble_tta_coverage": 0.9848189415041783,
+        "ensemble_tta_risk": 0.15089803422429637,
+        "ensemble_tta_aurc": 0.04157389247311876
+      },
+      "noise2": {
+        "single": 0.37780872794800374,
+        "single_tta": 0.37748375116063143,
+        "ensemble": 0.37395543175487467,
+        "ensemble_tta": 0.37047353760445684,
+        "ensemble_tta_coverage": 0.9279944289693594,
+        "ensemble_tta_risk": 0.6036319975986792,
+        "ensemble_tta_aurc": 0.3752814682569524
+      },
+      "noise3": {
+        "single": 0.11870937790157847,
+        "single_tta": 0.11908077994428971,
+        "ensemble": 0.08662952646239554,
+        "ensemble_tta": 0.08760445682451254,
+        "ensemble_tta_coverage": 0.9800835654596101,
+        "ensemble_tta_risk": 0.9134574392496803,
+        "ensemble_tta_aurc": 0.9033125827632567
+      }
+    }
+  },
+  "macenko": {
+    "threshold_ensemble_tta": 0.7784941792488098,
+    "val_ensemble_tta_acc": 0.9873050779688125,
+    "conditions": {
+      "clean": {
+        "single": 0.9213091922005571,
+        "single_tta": 0.9250696378830083,
+        "ensemble": 0.9272980501392758,
+        "ensemble_tta": 0.9274373259052925,
+        "ensemble_tta_coverage": 0.856824512534819,
+        "ensemble_tta_risk": 0.024057217165149525,
+        "ensemble_tta_aurc": 0.010840295481546441
+      },
+      "stain1": {
+        "single": 0.913045496750232,
+        "single_tta": 0.9154131847725163,
+        "ensemble": 0.9188022284122562,
+        "ensemble_tta": 0.9186629526462395,
+        "ensemble_tta_coverage": 0.844150417827298,
+        "ensemble_tta_risk": 0.026233294835835697,
+        "ensemble_tta_aurc": 0.012944438890532114
+      },
+      "stain2": {
+        "single": 0.9071494893221912,
+        "single_tta": 0.9104921077065923,
+        "ensemble": 0.9119777158774374,
+        "ensemble_tta": 0.9121169916434541,
+        "ensemble_tta_coverage": 0.8360724233983287,
+        "ensemble_tta_risk": 0.02898550724637683,
+        "ensemble_tta_aurc": 0.014128997138265533
+      },
+      "stain3": {
+        "single": 0.9006035283194057,
+        "single_tta": 0.9021819870009286,
+        "ensemble": 0.9064066852367688,
+        "ensemble_tta": 0.9069637883008357,
+        "ensemble_tta_coverage": 0.8261838440111421,
+        "ensemble_tta_risk": 0.03337828725556302,
+        "ensemble_tta_aurc": 0.016307044024239197
+      },
+      "blur1": {
+        "single": 0.8174558960074281,
+        "single_tta": 0.8209842154131848,
+        "ensemble": 0.8323119777158774,
+        "ensemble_tta": 0.8324512534818942,
+        "ensemble_tta_coverage": 0.6891364902506963,
+        "ensemble_tta_risk": 0.07012934518997571,
+        "ensemble_tta_aurc": 0.048967522022350406
+      },
+      "blur2": {
+        "single": 0.3663416898792944,
+        "single_tta": 0.36597028783658314,
+        "ensemble": 0.3713091922005571,
+        "ensemble_tta": 0.37075208913649027,
+        "ensemble_tta_coverage": 0.5356545961002785,
+        "ensemble_tta_risk": 0.5621424856994279,
+        "ensemble_tta_aurc": 0.4881566441715924
+      },
+      "blur3": {
+        "single": 0.14108635097493036,
+        "single_tta": 0.13960074280408544,
+        "ensemble": 0.1286908077994429,
+        "ensemble_tta": 0.12827298050139277,
+        "ensemble_tta_coverage": 0.8920612813370473,
+        "ensemble_tta_risk": 0.8643247462919594,
+        "ensemble_tta_aurc": 0.8157463825014427
+      },
+      "jpeg1": {
+        "single": 0.32516248839368617,
+        "single_tta": 0.3260909935004643,
+        "ensemble": 0.3286908077994429,
+        "ensemble_tta": 0.3289693593314763,
+        "ensemble_tta_coverage": 0.3743732590529248,
+        "ensemble_tta_risk": 0.5104166666666667,
+        "ensemble_tta_aurc": 0.47437204315881565
+      },
+      "jpeg2": {
+        "single": 0.1756267409470752,
+        "single_tta": 0.17367688022284122,
+        "ensemble": 0.16796657381615598,
+        "ensemble_tta": 0.16796657381615598,
+        "ensemble_tta_coverage": 0.6469359331476323,
+        "ensemble_tta_risk": 0.806243272335845,
+        "ensemble_tta_aurc": 0.629721972059911
+      },
+      "jpeg3": {
+        "single": 0.12627669452181986,
+        "single_tta": 0.1254410399257196,
+        "ensemble": 0.12103064066852368,
+        "ensemble_tta": 0.12061281337047354,
+        "ensemble_tta_coverage": 0.9540389972144847,
+        "ensemble_tta_risk": 0.8766423357664234,
+        "ensemble_tta_aurc": 0.8468324899889673
+      },
+      "noise1": {
+        "single": 0.8031569173630455,
+        "single_tta": 0.8045032497678738,
+        "ensemble": 0.816991643454039,
+        "ensemble_tta": 0.8144846796657381,
+        "ensemble_tta_coverage": 0.7523676880222842,
+        "ensemble_tta_risk": 0.09737134394668645,
+        "ensemble_tta_aurc": 0.05481059630736915
+      },
+      "noise2": {
+        "single": 0.6381151346332405,
+        "single_tta": 0.6405756731662025,
+        "ensemble": 0.6566852367688022,
+        "ensemble_tta": 0.6550139275766017,
+        "ensemble_tta_coverage": 0.6363509749303621,
+        "ensemble_tta_risk": 0.23309258043335523,
+        "ensemble_tta_aurc": 0.17928822391147534
+      },
+      "noise3": {
+        "single": 0.34359331476323124,
+        "single_tta": 0.3437325905292479,
+        "ensemble": 0.3541782729805014,
+        "ensemble_tta": 0.354874651810585,
+        "ensemble_tta_coverage": 0.3628133704735376,
+        "ensemble_tta_risk": 0.5328214971209213,
+        "ensemble_tta_aurc": 0.508282651510017
+      }
+    }
+  },
+  "reinhard": {
+    "threshold_ensemble_tta": 0.6112493872642517,
+    "val_ensemble_tta_acc": 0.9920031987205118,
+    "conditions": {
+      "clean": {
+        "single": 0.920891364902507,
+        "single_tta": 0.9243268337975858,
+        "ensemble": 0.9274373259052925,
+        "ensemble_tta": 0.9295264623955432,
+        "ensemble_tta_coverage": 0.9406685236768803,
+        "ensemble_tta_risk": 0.04797157240153982,
+        "ensemble_tta_aurc": 0.018875014967242393
+      },
+      "stain1": {
+        "single": 0.6377901578458681,
+        "single_tta": 0.6408542246982358,
+        "ensemble": 0.6537604456824513,
+        "ensemble_tta": 0.6566852367688022,
+        "ensemble_tta_coverage": 0.7456824512534819,
+        "ensemble_tta_risk": 0.25382891296227117,
+        "ensemble_tta_aurc": 0.1639530505776929
+      },
+      "stain2": {
+        "single": 0.40533890436397396,
+        "single_tta": 0.4035283194057567,
+        "ensemble": 0.41211699164345406,
+        "ensemble_tta": 0.4075208913649025,
+        "ensemble_tta_coverage": 0.6949860724233984,
+        "ensemble_tta_risk": 0.5284569138276554,
+        "ensemble_tta_aurc": 0.39078724895770756
+      },
+      "stain3": {
+        "single": 0.2906685236768802,
+        "single_tta": 0.2877437325905292,
+        "ensemble": 0.2948467966573816,
+        "ensemble_tta": 0.29331476323119776,
+        "ensemble_tta_coverage": 0.7569637883008357,
+        "ensemble_tta_risk": 0.6804047838086477,
+        "ensemble_tta_aurc": 0.5501970409681415
+      },
+      "blur1": {
+        "single": 0.815923862581244,
+        "single_tta": 0.820380687093779,
+        "ensemble": 0.8277158774373259,
+        "ensemble_tta": 0.8311977715877438,
+        "ensemble_tta_coverage": 0.868941504178273,
+        "ensemble_tta_risk": 0.12181439333226474,
+        "ensemble_tta_aurc": 0.04989562341339592
+      },
+      "blur2": {
+        "single": 0.4938254410399257,
+        "single_tta": 0.49354688950789233,
+        "ensemble": 0.4917827298050139,
+        "ensemble_tta": 0.4923398328690808,
+        "ensemble_tta_coverage": 0.8210306406685237,
+        "ensemble_tta_risk": 0.4580152671755725,
+        "ensemble_tta_aurc": 0.31636851656287635
+      },
+      "blur3": {
+        "single": 0.35612813370473534,
+        "single_tta": 0.35696378830083564,
+        "ensemble": 0.36183844011142063,
+        "ensemble_tta": 0.3607242339832869,
+        "ensemble_tta_coverage": 0.8424791086350975,
+        "ensemble_tta_risk": 0.6288642750867912,
+        "ensemble_tta_aurc": 0.5582064640704615
+      },
+      "jpeg1": {
+        "single": 0.3113741875580316,
+        "single_tta": 0.30951717734447537,
+        "ensemble": 0.3233983286908078,
+        "ensemble_tta": 0.32270194986072426,
+        "ensemble_tta_coverage": 0.621866295264624,
+        "ensemble_tta_risk": 0.6147816349384099,
+        "ensemble_tta_aurc": 0.5485462299452348
+      },
+      "jpeg2": {
+        "single": 0.24396471680594245,
+        "single_tta": 0.24085422469823584,
+        "ensemble": 0.24735376044568244,
+        "ensemble_tta": 0.24373259052924792,
+        "ensemble_tta_coverage": 0.6768802228412256,
+        "ensemble_tta_risk": 0.7364197530864198,
+        "ensemble_tta_aurc": 0.6739374339643761
+      },
+      "jpeg3": {
+        "single": 0.16778087279480036,
+        "single_tta": 0.16666666666666666,
+        "ensemble": 0.16350974930362117,
+        "ensemble_tta": 0.16392757660167132,
+        "ensemble_tta_coverage": 0.815041782729805,
+        "ensemble_tta_risk": 0.8371496924128503,
+        "ensemble_tta_aurc": 0.8790362867113268
+      },
+      "noise1": {
+        "single": 0.5873723305478181,
+        "single_tta": 0.5918291550603528,
+        "ensemble": 0.5974930362116991,
+        "ensemble_tta": 0.5965181058495822,
+        "ensemble_tta_coverage": 0.6082172701949861,
+        "ensemble_tta_risk": 0.24547744446988784,
+        "ensemble_tta_aurc": 0.1829014954792297
+      },
+      "noise2": {
+        "single": 0.31025998142989786,
+        "single_tta": 0.31109563602599816,
+        "ensemble": 0.3299442896935933,
+        "ensemble_tta": 0.3306406685236769,
+        "ensemble_tta_coverage": 0.3350974930362117,
+        "ensemble_tta_risk": 0.41354945968412304,
+        "ensemble_tta_aurc": 0.4434566989009112
+      },
+      "noise3": {
+        "single": 0.16508820798514393,
+        "single_tta": 0.15988857938718662,
+        "ensemble": 0.216016713091922,
+        "ensemble_tta": 0.21740947075208913,
+        "ensemble_tta_coverage": 0.13481894150417828,
+        "ensemble_tta_risk": 0.8884297520661157,
+        "ensemble_tta_aurc": 0.7848687829118958
+      }
+    }
+  },
+  "hedaug": {
+    "threshold_ensemble_tta": 0.601739227771759,
+    "val_ensemble_tta_acc": 0.9926029588164734,
+    "conditions": {
+      "clean": {
+        "single": 0.948607242339833,
+        "single_tta": 0.9508820798514392,
+        "ensemble": 0.9518105849582172,
+        "ensemble_tta": 0.9520891364902507,
+        "ensemble_tta_coverage": 0.9619777158774373,
+        "ensemble_tta_risk": 0.027653105545099144,
+        "ensemble_tta_aurc": 0.00821153553025712
+      },
+      "stain1": {
+        "single": 0.7060352831940575,
+        "single_tta": 0.7171309192200557,
+        "ensemble": 0.722284122562674,
+        "ensemble_tta": 0.734958217270195,
+        "ensemble_tta_coverage": 0.7417827298050139,
+        "ensemble_tta_risk": 0.16785580172737513,
+        "ensemble_tta_aurc": 0.09146545296435023
+      },
+      "stain2": {
+        "single": 0.37753017641597025,
+        "single_tta": 0.3774373259052925,
+        "ensemble": 0.3807799442896936,
+        "ensemble_tta": 0.38231197771587744,
+        "ensemble_tta_coverage": 0.6041782729805014,
+        "ensemble_tta_risk": 0.5023052097740894,
+        "ensemble_tta_aurc": 0.3968346518707458
+      },
+      "stain3": {
+        "single": 0.20492107706592386,
+        "single_tta": 0.20608170844939647,
+        "ensemble": 0.20487465181058495,
+        "ensemble_tta": 0.20571030640668525,
+        "ensemble_tta_coverage": 0.795125348189415,
+        "ensemble_tta_risk": 0.789630408127518,
+        "ensemble_tta_aurc": 0.7617045695933964
+      },
+      "blur1": {
+        "single": 0.764577530176416,
+        "single_tta": 0.7658310120705664,
+        "ensemble": 0.766016713091922,
+        "ensemble_tta": 0.7693593314763231,
+        "ensemble_tta_coverage": 0.9036211699164345,
+        "ensemble_tta_risk": 0.19651664611590625,
+        "ensemble_tta_aurc": 0.07858687447863147
+      },
+      "blur2": {
+        "single": 0.4844939647168059,
+        "single_tta": 0.48254410399257197,
+        "ensemble": 0.4763231197771588,
+        "ensemble_tta": 0.4759052924791086,
+        "ensemble_tta_coverage": 0.8149025069637883,
+        "ensemble_tta_risk": 0.44676123739531703,
+        "ensemble_tta_aurc": 0.22029343777642665
+      },
+      "blur3": {
+        "single": 0.3749767873723306,
+        "single_tta": 0.37525533890436397,
+        "ensemble": 0.3841225626740947,
+        "ensemble_tta": 0.38537604456824515,
+        "ensemble_tta_coverage": 0.7289693593314763,
+        "ensemble_tta_risk": 0.5164310278945357,
+        "ensemble_tta_aurc": 0.35300819903148
+      },
+      "jpeg1": {
+        "single": 0.5046889507892294,
+        "single_tta": 0.5043639740018571,
+        "ensemble": 0.5069637883008357,
+        "ensemble_tta": 0.5073816155988858,
+        "ensemble_tta_coverage": 0.8888579387186629,
+        "ensemble_tta_risk": 0.473989345032905,
+        "ensemble_tta_aurc": 0.32646470114592224
+      },
+      "jpeg2": {
+        "single": 0.4347725162488394,
+        "single_tta": 0.4359795728876508,
+        "ensemble": 0.44206128133704736,
+        "ensemble_tta": 0.4428969359331476,
+        "ensemble_tta_coverage": 0.886908077994429,
+        "ensemble_tta_risk": 0.5551193467336684,
+        "ensemble_tta_aurc": 0.4176214521963467
+      },
+      "jpeg3": {
+        "single": 0.30937790157845874,
+        "single_tta": 0.30877437325905294,
+        "ensemble": 0.3103064066852368,
+        "ensemble_tta": 0.3080779944289694,
+        "ensemble_tta_coverage": 0.7649025069637883,
+        "ensemble_tta_risk": 0.6857246904588492,
+        "ensemble_tta_aurc": 0.5063937812895074
+      },
+      "noise1": {
+        "single": 0.873862581244197,
+        "single_tta": 0.8785979572887651,
+        "ensemble": 0.8841225626740947,
+        "ensemble_tta": 0.8846796657381616,
+        "ensemble_tta_coverage": 0.9025069637883009,
+        "ensemble_tta_risk": 0.07052469135802464,
+        "ensemble_tta_aurc": 0.021691822026627096
+      },
+      "noise2": {
+        "single": 0.4855617455896008,
+        "single_tta": 0.4862116991643453,
+        "ensemble": 0.5069637883008357,
+        "ensemble_tta": 0.503899721448468,
+        "ensemble_tta_coverage": 0.6614206128133705,
+        "ensemble_tta_risk": 0.4455674878921878,
+        "ensemble_tta_aurc": 0.3301015864278822
+      },
+      "noise3": {
+        "single": 0.1424791086350975,
+        "single_tta": 0.1411327762302693,
+        "ensemble": 0.066016713091922,
+        "ensemble_tta": 0.06518105849582173,
+        "ensemble_tta_coverage": 0.5672701949860725,
+        "ensemble_tta_risk": 0.9162779278173336,
+        "ensemble_tta_aurc": 0.9017274910009034
+      }
+    }
+  },
+  "robust": {
+    "threshold_ensemble_tta": 0.8065354228019714,
+    "val_ensemble_tta_acc": 0.9820071971211516,
+    "conditions": {
+      "clean": {
+        "single": 0.9571959145775302,
+        "single_tta": 0.9603064066852368,
+        "ensemble": 0.9610027855153204,
+        "ensemble_tta": 0.962116991643454,
+        "ensemble_tta_coverage": 0.9123955431754874,
+        "ensemble_tta_risk": 0.01358571210502213,
+        "ensemble_tta_aurc": 0.0047698657548611535
+      },
+      "stain1": {
+        "single": 0.9513463324048282,
+        "single_tta": 0.9544568245125348,
+        "ensemble": 0.9551532033426184,
+        "ensemble_tta": 0.9576601671309192,
+        "ensemble_tta_coverage": 0.8774373259052924,
+        "ensemble_tta_risk": 0.009047619047619082,
+        "ensemble_tta_aurc": 0.003497399612567593
+      },
+      "stain2": {
+        "single": 0.9087743732590529,
+        "single_tta": 0.914020427112349,
+        "ensemble": 0.924791086350975,
+        "ensemble_tta": 0.9288300835654596,
+        "ensemble_tta_coverage": 0.7662952646239555,
+        "ensemble_tta_risk": 0.015085423482370075,
+        "ensemble_tta_aurc": 0.010613534950439136
+      },
+      "stain3": {
+        "single": 0.7389507892293409,
+        "single_tta": 0.7476323119777158,
+        "ensemble": 0.7945682451253482,
+        "ensemble_tta": 0.8,
+        "ensemble_tta_coverage": 0.5295264623955431,
+        "ensemble_tta_risk": 0.04708048395581277,
+        "ensemble_tta_aurc": 0.058342936892163515
+      },
+      "blur1": {
+        "single": 0.9486536675951718,
+        "single_tta": 0.9501392757660168,
+        "ensemble": 0.9512534818941504,
+        "ensemble_tta": 0.9512534818941504,
+        "ensemble_tta_coverage": 0.9011142061281338,
+        "ensemble_tta_risk": 0.01916537867078827,
+        "ensemble_tta_aurc": 0.006255474919023402
+      },
+      "blur2": {
+        "single": 0.9401114206128134,
+        "single_tta": 0.9414113277623026,
+        "ensemble": 0.9448467966573816,
+        "ensemble_tta": 0.9444289693593315,
+        "ensemble_tta_coverage": 0.8711699164345403,
+        "ensemble_tta_risk": 0.020623501199040772,
+        "ensemble_tta_aurc": 0.008296667682252472
+      },
+      "blur3": {
+        "single": 0.8009749303621171,
+        "single_tta": 0.8051067780872795,
+        "ensemble": 0.8071030640668524,
+        "ensemble_tta": 0.8112813370473537,
+        "ensemble_tta_coverage": 0.7204735376044569,
+        "ensemble_tta_risk": 0.0887299439396868,
+        "ensemble_tta_aurc": 0.05825764929683209
+      },
+      "jpeg1": {
+        "single": 0.9384865366759517,
+        "single_tta": 0.941225626740947,
+        "ensemble": 0.9419220055710307,
+        "ensemble_tta": 0.942200557103064,
+        "ensemble_tta_coverage": 0.8807799442896936,
+        "ensemble_tta_risk": 0.01992409867172673,
+        "ensemble_tta_aurc": 0.007338497380618016
+      },
+      "jpeg2": {
+        "single": 0.917455896007428,
+        "single_tta": 0.9211234911792014,
+        "ensemble": 0.922841225626741,
+        "ensemble_tta": 0.9242339832869081,
+        "ensemble_tta_coverage": 0.8278551532033426,
+        "ensemble_tta_risk": 0.026413189771197887,
+        "ensemble_tta_aurc": 0.012180042807604456
+      },
+      "jpeg3": {
+        "single": 0.7821262766945218,
+        "single_tta": 0.7895543175487466,
+        "ensemble": 0.796100278551532,
+        "ensemble_tta": 0.7988857938718663,
+        "ensemble_tta_coverage": 0.6137883008356546,
+        "ensemble_tta_risk": 0.05718175629680056,
+        "ensemble_tta_aurc": 0.05598657195541753
+      },
+      "noise1": {
+        "single": 0.9551996285979573,
+        "single_tta": 0.9571030640668523,
+        "ensemble": 0.9586350974930362,
+        "ensemble_tta": 0.9586350974930362,
+        "ensemble_tta_coverage": 0.9047353760445682,
+        "ensemble_tta_risk": 0.012469211822660142,
+        "ensemble_tta_aurc": 0.0038055404684296263
+      },
+      "noise2": {
+        "single": 0.9354688950789228,
+        "single_tta": 0.9382544103992573,
+        "ensemble": 0.9389972144846797,
+        "ensemble_tta": 0.9401114206128134,
+        "ensemble_tta_coverage": 0.8628133704735376,
+        "ensemble_tta_risk": 0.014850686037126692,
+        "ensemble_tta_aurc": 0.005568606504092489
+      },
+      "noise3": {
+        "single": 0.8530640668523678,
+        "single_tta": 0.85677808727948,
+        "ensemble": 0.8653203342618384,
+        "ensemble_tta": 0.8647632311977715,
+        "ensemble_tta_coverage": 0.7296657381615599,
+        "ensemble_tta_risk": 0.03855697652223711,
+        "ensemble_tta_aurc": 0.026473372541880594
+      }
+    }
+  }
+}

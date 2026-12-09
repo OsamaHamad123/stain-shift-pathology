@@ -1,0 +1,27 @@
+done clean
+done stain1
+done stain2
+done stain3
+done blur1
+done blur2
+done blur3
+done jpeg1
+done jpeg2
+done jpeg3
+done noise1
+done noise2
+done noise3
+robust
+  clean    single  95.5 +tta  95.7 ens  95.7 ens+tta  95.9  risk  2.7 cov 96.3
+  stain1   single  94.6 +tta  95.1 ens  95.1 ens+tta  95.3  risk  2.3 cov 94.1
+  stain2   single  92.4 +tta  92.9 ens  93.2 ens+tta  93.6  risk  3.2 cov 90.7
+  stain3   single  83.1 +tta  84.2 ens  85.1 ens+tta  85.7  risk  6.5 cov 78.5
+  blur1    single  94.7 +tta  94.9 ens  95.0 ens+tta  95.0  risk  3.6 cov 96.1
+  blur2    single  94.2 +tta  94.5 ens  94.6 ens+tta  94.7  risk  3.4 cov 94.9
+  blur3    single  83.3 +tta  83.7 ens  84.5 ens+tta  84.4  risk  9.8 cov 84.6
+  jpeg1    single  94.3 +tta  94.7 ens  94.6 ens+tta  94.7  risk  3.0 cov 95.0
+  jpeg2    single  92.3 +tta  92.9 ens  92.7 ens+tta  92.9  risk  4.0 cov 92.3
+  jpeg3    single  80.8 +tta  81.8 ens  81.8 ens+tta  82.5  risk  9.7 cov 80.7
+  noise1   single  95.3 +tta  95.6 ens  95.6 ens+tta  95.8  risk  2.7 cov 96.1
+  noise2   single  94.8 +tta  95.2 ens  95.2 ens+tta  95.3  risk  2.7 cov 95.1
+  noise3   single  90.3 +tta  90.8 ens  91.0 ens+tta  91.2  risk  4.0 cov 89.2

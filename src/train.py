@@ -22,7 +22,7 @@ import torch
 import torch.nn.functional as F
 
 import normalize_batch as nb
-from model import ROOT, SmallCNN, augment, hed_jitter, load_split, predict_logits, robust_augment, to_input
+from model import ROOT, SmallCNN, augment, build_model, hed_jitter, load_split, predict_logits, robust_augment, to_input
 
 
 def train_one(arm, seed, train_x, train_y, val_x, val_y, args, device):
@@ -31,7 +31,7 @@ def train_one(arm, seed, train_x, train_y, val_x, val_y, args, device):
     # channels_last (NHWC) memory layout is fast for bfloat16 convolutions on this
     # GPU but was ~6x slower in float32 (measured), so use it only with AMP.
     layout = torch.channels_last if args.amp else torch.contiguous_format
-    model = SmallCNN().to(device).to(memory_format=layout)
+    model = build_model(args.model, args.width).to(device).to(memory_format=layout)
     steps_per_epoch = len(train_x) // args.batch
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, nesterov=True,
                           weight_decay=5e-4)
@@ -90,6 +90,9 @@ def main():
     p.add_argument("--no-amp", dest="amp", action="store_false",
                    help="train in plain float32 (mixed precision is on by default on a GPU)")
     p.add_argument("--limit", type=int, default=0, help="use only N training tiles (smoke test)")
+    p.add_argument("--width", type=float, default=1.0, help="channel multiplier (1.0 = 32/64/128)")
+    p.add_argument("--model", choices=["small", "resnet18"], default="small")
+    p.add_argument("--tag", default="", help="suffix for checkpoint/log names, e.g. _w15e30")
     args = p.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     args.amp = args.amp and device.type == "cuda"
@@ -115,9 +118,9 @@ def main():
     (ROOT / "checkpoints").mkdir(exist_ok=True)
     for seed in args.seeds:
         model, log = train_one(args.arm, seed, train_x, train_y, val_x, val_y, args, device)
-        torch.save(model.state_dict(), ROOT / "checkpoints" / f"cnn_{args.arm}_s{seed}.pt")
-        (out_dir / f"{args.arm}_s{seed}.json").write_text(json.dumps({
-            "arm": args.arm, "seed": seed, "epochs": args.epochs, "batch": args.batch,
+        torch.save(model.state_dict(), ROOT / "checkpoints" / f"cnn_{args.arm}{args.tag}_s{seed}.pt")
+        (out_dir / f"{args.arm}{args.tag}_s{seed}.json").write_text(json.dumps({
+            "arm": args.arm, "tag": args.tag, "model": args.model, "width": args.width, "seed": seed, "epochs": args.epochs, "batch": args.batch,
             "max_lr": args.lr, "mixed_precision_bf16": args.amp, "train_tiles": len(train_x), "val_tiles": len(val_x),
             "normalisation_left_unchanged": {"train": fail_tr, "val": fail_va},
             "environment": {"python": platform.python_version(), "torch": torch.__version__,
