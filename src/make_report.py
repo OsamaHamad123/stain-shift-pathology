@@ -103,11 +103,20 @@ def main():
                 f"closely ({pct(1 - r18['val_ensemble_tta_acc'])}% validation error vs {pct(1 - et['robust']['val_ensemble_tta_acc'])}%), "
                 f"so a threshold tuned there is more optimistic about new patients.</li>")
 
+    ext = load("week4/external_eval.json")["configs"]
+    tissue = ("TUMOR", "STROMA", "LYMPHO", "DEBRIS", "MUCOSA", "ADIPOSE")
+    ext_rows = "".join(
+        f"<tr><td class=l>{n}</td><td>{pct(r['pathmnist_test_ens_acc'])}</td><td>{pct(r['ens_tta_acc'])}</td>"
+        f"<td>{pct(sum(r['per_class_recall_ens'][t] for t in tissue) / 6)}</td>"
+        + "".join(f"<td>{pct(r['per_class_recall_ens'][t], 0)}</td>" for t in ("TUMOR", "LYMPHO", "ADIPOSE", "EMPTY"))
+        + f"<td>{pct(r['selective_ens']['risk'])} / {pct(r['selective_ens']['coverage'], 0)}</td></tr>"
+        for n, r in ((k, ext[k]) for k in ("none", "macenko", "robust", "robust ResNet-18")))
+    er, em, en = ext["robust"], ext["macenko"], ext["none"]
     mae = rh["mean_abs_rgb_error"]
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stain and scanner shift in computational pathology</title>
 <style>
-@page {{ size: A4; margin: 12mm 13mm; }}
-body {{ font-family: "Segoe UI", Arial, sans-serif; font-size: 8.6pt; line-height: 1.32; color: #111; margin: 0; }}
+@page {{ size: A4; margin: 10mm 12mm; }}
+body {{ font-family: "Segoe UI", Arial, sans-serif; font-size: 8.4pt; line-height: 1.27; color: #111; margin: 0; }}
 h1 {{ font-size: 14.5pt; margin: 0 0 1mm; }}
 .meta {{ color: #444; margin-bottom: 2.5mm; }}
 .abstract {{ background: #f3f5f8; padding: 2mm 3mm; border-left: 2.5px solid #2d5aa0; margin-bottom: 2.5mm; }}
@@ -120,16 +129,16 @@ th {{ background: #eef1f6; font-weight: 600; }}
 td.l {{ text-align: left; white-space: nowrap; }}
 tr.val td {{ color: #666; }}
 small {{ color: #666; font-size: 6.4pt; }}
-img {{ width: 100%; display: block; }}
+img {{ width: 80%; display: block; margin: 0 auto; }}
 .cap {{ font-size: 7.4pt; color: #333; margin: 0.5mm 0 2mm; }}
 ul {{ margin: 0 0 1.4mm; padding-left: 4mm; }} li {{ margin-bottom: 0.6mm; }}
 .refs {{ font-size: 7pt; color: #333; }}
-table.narrow {{ width: 70%; margin-left: auto; margin-right: auto; }}
+table.narrow {{ width: 82%; margin-left: auto; margin-right: auto; }}
 img {{ break-inside: avoid; }}
 </style></head><body>
 <h1>Stain and scanner shift in computational pathology: classical image processing, robustness and selective prediction</h1>
 <div class="meta"><b>Osama Shurrab</b> · independent project · code, data pointers and every number: <a href="{REPO}">{REPO.replace('https://', '')}</a></div>
-<div class="abstract"><b>Summary.</b> I implemented core image-processing operations from first principles, then used them to study how a small CNN for colorectal H&amp;E tissue classification (PathMNIST, 9 classes, {n_test:,} test tiles from unseen patients) fails when images come from another lab, an out-of-focus scanner, stronger JPEG compression or sensor noise. Stain normalisation (Macenko) undoes a simulated stain shift ({pct(acc('none','stain3'))}% → {pct(acc('macenko','stain3'))}% accuracy) but collapses under blur and JPEG ({pct(acc('macenko','blur3'))}%, {pct(acc('macenko','jpeg3'))}%). Training with stain-colour, blur and JPEG augmentation is best in {robust_wins} of {len(conds)} test conditions and keeps {pct(acc('robust','noise3'))}% under strong noise it never saw (plain CNN {pct(acc('none','noise3'))}%). A confidence threshold set on validation data for 0.5% error does not transfer: the plain CNN makes {pct(min(none_risks),0)}–{pct(max(none_risks),0)}% errors on the shifted tiles it accepts while still answering {pct(min(none_covs),0)}–{pct(max(none_covs),0)}% of them; the robust model stays at {pct(sel['robust']['conditions']['stain1']['msp_t']['risk']['mean'])}–{pct(max(sel['robust']['conditions'][c]['msp_t']['risk']['mean'] for c in ('stain1','stain2','blur1','blur2','jpeg1','jpeg2','noise1','noise2')))}% under mild and medium shift. All results are means over 3 training seeds.</div>
+<div class="abstract"><b>Summary.</b> I implemented core image-processing operations from first principles, then used them to study how a small CNN for colorectal H&amp;E tissue classification (PathMNIST, 9 classes, {n_test:,} test tiles from unseen patients) fails when images come from another lab, an out-of-focus scanner, stronger JPEG compression or sensor noise. Stain normalisation (Macenko) undoes a simulated stain shift ({pct(acc('none','stain3'))}% → {pct(acc('macenko','stain3'))}% accuracy) but collapses under blur and JPEG ({pct(acc('macenko','blur3'))}%, {pct(acc('macenko','jpeg3'))}%). Training with stain-colour, blur and JPEG augmentation is best in {robust_wins} of {len(conds)} test conditions and keeps {pct(acc('robust','noise3'))}% under strong noise it never saw (plain CNN {pct(acc('none','noise3'))}%). A confidence threshold set on validation data for 0.5% error does not transfer: the plain CNN makes {pct(min(none_risks),0)}–{pct(max(none_risks),0)}% errors on the shifted tiles it accepts while still answering {pct(min(none_covs),0)}–{pct(max(none_covs),0)}% of them; the robust model stays at {pct(sel['robust']['conditions']['stain1']['msp_t']['risk']['mean'])}–{pct(max(sel['robust']['conditions'][c]['msp_t']['risk']['mean'] for c in ('stain1','stain2','blur1','blur2','jpeg1','jpeg2','noise1','noise2')))}% under mild and medium simulated shift. <b>On real external tiles the picture is much worse:</b> the robust ensemble falls from {pct(er['pathmnist_test_ens_acc'])}% to {pct(er['ens_tta_acc'])}%, the plain one to {pct(en['ens_tta_acc'])}%, and Macenko reaches {pct(em['ens_tta_acc'])}% (section 4).</div>
 <div class="cols">
 <h2>1. Classical image processing from scratch</h2>
 <p>Using NumPy only, I implemented convolution, separable Gaussian and median filters, Sobel and Canny edges, a radix-2 FFT with notch and low-pass filters, histogram equalisation, Otsu thresholding, binary morphology, Beer–Lambert colour deconvolution (Ruifrok–Johnston), and Macenko and Reinhard stain normalisation. Automated tests compare each against OpenCV or scikit-image: Gaussian blur agrees to {w1['gaussian_blur_max_abs_diff_vs_cv2']:.1e}, the median filter and equalisation are pixel-identical, the FFT agrees to a relative {w1['fft2_relative_diff_vs_numpy']:.1e}, and colour deconvolution to {w1['deconvolution_max_abs_diff_vs_skimage_rgb2hed']:.1e}. Canny agrees with scikit-image on {pct(w1['canny_vs_skimage']['exact_pixel_agreement_of_edge_union'],0)}% of edge pixels exactly ({pct(w1['canny_vs_skimage']['precision_within_1px'],0)}% within one pixel); the difference comes from how gradient directions are rounded. On a synthetic tile with known stains, Macenko normalisation cut the colour error after a 10° stain shift from {w1['macenko_synthetic']['mean_abs_rgb_error_vs_truth_before']:.1f} to {w1['macenko_synthetic']['mean_abs_rgb_error_vs_truth_after']:.1f} (mean absolute RGB error). On real PathMNIST tiles, a simulated shift changed tiles by {mae['shift_vs_original']['mean']:.1f}; after Macenko the shifted and unshifted versions differed by a median of {mae['macenko_consistency']['median']:.1f} (Reinhard {mae['reinhard_consistency']['median']:.1f}). These operations are the building blocks of the shift study below.</p>
@@ -161,9 +170,14 @@ img {{ break-inside: avoid; }}
 <img src="../results/figures/12_threshold_under_shift.png">
 <p class="cap">Figure 2. Error on accepted tiles at the validation-chosen threshold (dashed line: the 0.5% promised on validation).</p>
 <div class="cols">
-<h2>4. Limitations and next steps</h2>
-<p>All shifts are simulated, at 64×64 pixels, on one dataset, mostly with one small architecture; the stain shift uses the same model as Macenko. The robust augmentation was designed after the first four arms had been evaluated, so its numbers on stain, blur and JPEG are optimistic; held-out noise and the out-of-range strongest levels are the fairer test. Three seeds give a rough spread, not confidence intervals. The classifier has no "not tissue" class: in the phone app a photo of a keyboard was called adipose tissue, so the app now rejects non-tissue images with a separate input check before classifying. Next: evaluate on real multi-centre data (e.g. Camelyon17-WILDS, five hospitals), train with outlier exposure so the model itself abstains on non-tissue images, try self-supervised pre-training on unlabelled tiles, and test feature-space shift detectors. The small robust model (not ResNet-18, which is 40× larger) also runs offline in a Flutter phone app (int8 ONNX), where it reproduces the desktop predictions.</p>
-<p class="refs"><b>References.</b> Ruifrok &amp; Johnston, Anal. Quant. Cytol. Histol. 2001 · Macenko et al., ISBI 2009 · Reinhard et al., IEEE CG&amp;A 2001 · Tellez et al., Med. Image Anal. 2019 · Kather et al., PLOS Med. 2019 · Yang et al. (MedMNIST v2), Sci. Data 2023 · Geifman &amp; El-Yaniv, NeurIPS 2017 · Liu et al. (energy OOD), NeurIPS 2020 · Canny, TPAMI 1986 · Otsu, IEEE SMC 1979.</p>
+<h2>4. Real external data</h2>
+<p>As a check on real images I ran every model, unchanged, on 4,375 H&amp;E tiles of a separately published dataset (Kather et al. 2016; class mapping fixed in advance). No model transfers well. Macenko is better than robust augmentation on tissue, above all on tumour, but fails on fat and empty glass, so the ranking of section 2 does not carry over. A larger network does not help, and {pct(er['selective_ens']['risk'],0)}% of the robust ensemble's confident answers are wrong.</p>
+</div>
+<table class=narrow><tr><th class=l>3-seed ens.+TTA (%)</th><th>PathMNIST</th><th>external</th><th>mean recall,<br>6 tissue classes</th><th>tumour</th><th>lymph.</th><th>adipose</th><th>empty</th><th>error / answered</th></tr>{ext_rows}</table>
+<div class="cols">
+<h2>5. Limitations and next steps</h2>
+<p>The external tiles come from only 10 slides and the same research group; they differ in stain, darkness and magnification at once, so the cause of the drop is not isolated. The other shifts are simulated. All tiles are 64×64 pixels, mostly with one small architecture; the stain shift uses the same model as Macenko. The robust augmentation was designed after the first four arms had been evaluated, so its numbers on stain, blur and JPEG are optimistic; held-out noise and the out-of-range strongest levels are the fairer test. Three seeds give a rough spread, not confidence intervals. The classifier has no "not tissue" class: in the phone app a photo of a keyboard was called adipose tissue, so the app now rejects non-tissue images with a separate input check before classifying. Next: evaluate on real multi-centre data (e.g. Camelyon17-WILDS, five hospitals), train with outlier exposure so the model itself abstains on non-tissue images, try self-supervised pre-training on unlabelled tiles, and test feature-space shift detectors. The small robust model (not ResNet-18, which is 40× larger) also runs offline in a Flutter phone app (int8 ONNX), where it reproduces the desktop predictions.</p>
+<p class="refs"><b>References.</b> Ruifrok &amp; Johnston, Anal. Quant. Cytol. Histol. 2001 · Macenko et al., ISBI 2009 · Reinhard et al., IEEE CG&amp;A 2001 · Tellez et al., Med. Image Anal. 2019 · Kather et al., Sci. Rep. 2016 · Kather et al., PLOS Med. 2019 · Yang et al. (MedMNIST v2), Sci. Data 2023 · Geifman &amp; El-Yaniv, NeurIPS 2017 · Liu et al. (energy OOD), NeurIPS 2020 · Canny, TPAMI 1986 · Otsu, IEEE SMC 1979.</p>
 </div>
 </body></html>"""
     OUT.mkdir(exist_ok=True)
