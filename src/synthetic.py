@@ -62,3 +62,17 @@ def shifted_stains(he: np.ndarray, degrees: float = 8.0) -> np.ndarray:
     h = rotate_towards(he[0], np.array([0.9, 0.4, 0.1]), degrees)
     e = rotate_towards(he[1], np.array([0.1, 0.8, 0.6]), degrees)
     return unit_rows(np.array([h, e]))
+
+
+def stain_shift(rgb: np.ndarray, degrees: float = 10.0, scale: float = 1.3,
+                i0: float = 240.0) -> np.ndarray:
+    """Re-render a real H&E tile as if stained in another lab.
+
+    Estimate its stain vectors (Macenko) and amounts, rotate the vectors by
+    `degrees`, multiply the amounts by `scale`, render again (Beer-Lambert).
+    """
+    from stain import macenko_stain_matrix, stain_concentrations
+    he = macenko_stain_matrix(rgb, i0)
+    c = stain_concentrations(rgb, he, i0)
+    out = i0 * np.exp(-(c * scale) @ shifted_stains(he, degrees))
+    return np.clip(np.rint(out), 0, 255).reshape(rgb.shape).astype(np.uint8)

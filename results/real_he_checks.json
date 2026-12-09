@@ -1,0 +1,69 @@
+{
+  "dataset": "PathMNIST 64x64 (MedMNIST v2)",
+  "tiles_per_split": 500,
+  "split_sizes": {
+    "train": 89996,
+    "test": 7180
+  },
+  "train_tiles_failed": 3,
+  "train_angle_to_train_median_deg": {
+    "H": {
+      "median": 1.7898297621223322,
+      "p90": 5.370053813663228
+    },
+    "E": {
+      "median": 2.472930357835387,
+      "p90": 8.855923197133727
+    }
+  },
+  "test_tiles_failed": 1,
+  "test_angle_to_train_median_deg": {
+    "H": {
+      "median": 1.6910574170857844,
+      "p90": 4.843863656383543
+    },
+    "E": {
+      "median": 2.2650464911132637,
+      "p90": 11.396191816372312
+    }
+  },
+  "train_median_stain_vectors": [
+    [
+      0.46743907198983276,
+      0.7807043521524483,
+      0.4147305492817116
+    ],
+    [
+      0.2290203843413462,
+      0.8699457015138393,
+      0.43674264730357665
+    ]
+  ],
+  "shift": {
+    "degrees": 10.0,
+    "stain_scale": 1.3,
+    "tiles_used": 499
+  },
+  "mean_abs_rgb_error": {
+    "shift_vs_original": {
+      "mean": 16.605228034193388,
+      "median": 17.828287760416668
+    },
+    "macenko_consistency": {
+      "mean": 4.527674652690798,
+      "median": 2.5977376302083335
+    },
+    "reinhard_consistency": {
+      "mean": 5.224263468342936,
+      "median": 5.482584635416667
+    },
+    "macenko_vs_original": {
+      "mean": 10.635628026887108,
+      "median": 7.346761067708333
+    },
+    "reinhard_vs_original": {
+      "mean": 29.071686830692634,
+      "median": 23.231770833333332
+    }
+  }
+}

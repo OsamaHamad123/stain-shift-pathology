@@ -21,7 +21,15 @@
     "cv2": 107,
     "components_raw": 154,
     "components_after_open": 31,
-    "components_after_open_close": 25
+    "components_after_open_close": 25,
+    "background_subtracted_components_by_sigma": {
+      "10": 44,
+      "15": 34,
+      "25": 25,
+      "40": 24,
+      "60": 24
+    },
+    "true_number_of_coins": 24
   },
   "deconvolution_max_abs_diff_vs_skimage_rgb2hed": 2.220446049250313e-16,
   "macenko_synthetic": {

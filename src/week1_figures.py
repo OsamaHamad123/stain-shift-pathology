@@ -134,18 +134,35 @@ def fig_histogram(cam):
 def fig_otsu(coins):
     t = mo.otsu_threshold(coins)
     t_cv, _ = cv2.threshold(coins, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    n = lambda m: int(ndimage.label(m)[1])
+    clean = lambda m: mo.binary_close(mo.binary_open(m, mo.disk(2)), mo.disk(3))
     mask = coins > t
     opened = mo.binary_open(mask, mo.disk(2))
-    closed = mo.binary_close(opened, mo.disk(3))
-    n = lambda m: int(ndimage.label(m)[1])
+    closed = clean(mask)
+    # Fix for uneven lighting: subtract a wide Gaussian blur, then Otsu again.
+    # The image has 24 coins; sigma is swept and all results are reported.
+    sweep = {}
+    for sigma in (10, 15, 25, 40, 60):
+        flat = mo.subtract_background(coins, sigma)
+        sweep[sigma] = n(clean(flat > mo.otsu_threshold(flat)))
+    flat = mo.subtract_background(coins, 40)
+    t_flat = mo.otsu_threshold(flat)
+    fixed = clean(flat > t_flat)
     checks["otsu"] = {"ours": t, "cv2": int(t_cv),
                       "components_raw": n(mask), "components_after_open": n(opened),
-                      "components_after_open_close": n(closed)}
-    fig, ax = plt.subplots(1, 4, figsize=(13, 3.2))
-    show(ax[0], coins, "coins")
-    show(ax[1], mask, f"Otsu t={t}: {n(mask)} components")
-    show(ax[2], opened, f"opening (disk 2): {n(opened)}")
-    show(ax[3], closed, f"+ closing (disk 3): {n(closed)}")
+                      "components_after_open_close": n(closed),
+                      "background_subtracted_components_by_sigma": sweep,
+                      "true_number_of_coins": 24}
+    fig, ax = plt.subplots(2, 4, figsize=(13, 6.4))
+    show(ax[0, 0], coins, "coins (24): background brighter at the top")
+    show(ax[0, 1], mask, f"global Otsu t={t}: {n(mask)} components")
+    show(ax[0, 2], opened, f"opening (disk 2): {n(opened)}")
+    show(ax[0, 3], closed, f"+ closing (disk 3): {n(closed)}")
+    show(ax[1, 0], f.gaussian_blur(coins.astype(float), 40), "background = blur σ=40")
+    show(ax[1, 1], flat, "image − background")
+    show(ax[1, 2], fixed, f"Otsu + open + close: {n(fixed)} components")
+    labels, _ = ndimage.label(fixed)
+    show(ax[1, 3], labels, "each component in its own colour", cmap="nipy_spectral")
     save(fig, "05_otsu_morphology.png")
 
 

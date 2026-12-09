@@ -123,3 +123,42 @@ def angle_deg(u: np.ndarray, v: np.ndarray) -> float:
     """Angle between two vectors in degrees (to compare estimated stain vectors)."""
     cos = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
     return float(np.degrees(np.arccos(np.clip(cos, -1.0, 1.0))))
+
+
+# ---------- Reinhard colour transfer (Reinhard et al. 2001) ----------
+# A simpler baseline than Macenko: it knows nothing about stains. It moves the
+# image to a decorrelated colour space (l-alpha-beta) and matches the mean and
+# standard deviation of each channel to the target image.
+
+_RGB2LMS = np.array([[0.3811, 0.5783, 0.0402],
+                     [0.1967, 0.7244, 0.0782],
+                     [0.0241, 0.1288, 0.8444]])
+_LOG_LMS2LAB = np.diag([1 / np.sqrt(3), 1 / np.sqrt(6), 1 / np.sqrt(2)]) @ np.array(
+    [[1, 1, 1], [1, 1, -2], [1, -1, 0]], dtype=np.float64)
+
+
+def rgb_to_lab_reinhard(rgb: np.ndarray) -> np.ndarray:
+    """RGB (0-255) -> LMS cone space -> log10 -> l-alpha-beta."""
+    rgb = np.maximum(np.asarray(rgb, dtype=np.float64), 1.0)   # log needs > 0
+    lms = rgb @ _RGB2LMS.T
+    return np.log10(lms) @ _LOG_LMS2LAB.T
+
+
+def lab_reinhard_to_rgb(lab: np.ndarray) -> np.ndarray:
+    """Exact inverse of rgb_to_lab_reinhard (matrix inverses, then 10**x)."""
+    lms = 10.0 ** (lab @ np.linalg.inv(_LOG_LMS2LAB).T)
+    return lms @ np.linalg.inv(_RGB2LMS).T
+
+
+def reinhard_stats(rgb: np.ndarray):
+    lab = rgb_to_lab_reinhard(rgb).reshape(-1, 3)
+    return lab.mean(axis=0), lab.std(axis=0)
+
+
+def reinhard_normalize(rgb: np.ndarray, target_mean: np.ndarray, target_std: np.ndarray) -> np.ndarray:
+    """Shift and scale each l-alpha-beta channel to the target's mean and std."""
+    lab = rgb_to_lab_reinhard(rgb)
+    mean = lab.reshape(-1, 3).mean(axis=0)
+    std = lab.reshape(-1, 3).std(axis=0)
+    out = (lab - mean) / np.maximum(std, 1e-8) * target_std + target_mean
+    return np.clip(np.rint(lab_reinhard_to_rgb(out)), 0, 255).astype(np.uint8)

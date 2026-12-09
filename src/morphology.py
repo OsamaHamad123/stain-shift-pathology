@@ -80,3 +80,16 @@ def otsu_threshold(image: np.ndarray) -> int:
         between = w0 * w1 * (mu0 - mu1) ** 2
     between = np.nan_to_num(between, nan=0.0, posinf=0.0)
     return int(np.argmax(between))
+
+
+def subtract_background(image: np.ndarray, sigma: float) -> np.ndarray:
+    """Remove slowly varying illumination: image - (heavily blurred image) + 128.
+
+    A Gaussian much wider than the objects keeps only the lighting trend, so the
+    difference is flat apart from the objects. Shifted to 128 and clipped so it
+    is uint8 again and can go to otsu_threshold.
+    """
+    from filters import gaussian_blur  # local import: filters does not need morphology
+    img = np.asarray(image, dtype=np.float64)
+    out = img - gaussian_blur(img, sigma) + 128.0
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)

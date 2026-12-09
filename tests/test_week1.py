@@ -221,3 +221,54 @@ def test_macenko_normalisation_reduces_colour_error():
     before = np.abs(shifted.astype(float) - truth).mean()
     after = np.abs(normed.astype(float) - truth).mean()
     assert after < 0.5 * before
+
+
+# ---------- added after week 1: background subtraction, Reinhard ----------
+
+def test_background_subtraction_fixes_uneven_lighting():
+    """A bright square on strong left-to-right lighting (dark left, bright right):
+    one global Otsu threshold splits the lighting; after subtracting the blurred
+    background it finds the square only. The lighting is flat at both borders so
+    that the mirror padding of the blur does not bend it (a linear ramp would)."""
+    y, x = np.mgrid[0:128, 0:128]
+    img = 110 - 70 * np.cos(np.pi * x / 127)  # 40 on the left, 180 on the right
+    img[50:70, 20:40] += 50                  # square in the dark half
+    img = np.clip(img + np.random.default_rng(6).normal(0, 4, img.shape), 0, 255).astype(np.uint8)
+    square = np.zeros(img.shape, bool)
+    square[50:70, 20:40] = True
+    raw = img > mo.otsu_threshold(img)
+    # sigma is a trade-off: a much wider blur follows the lighting less well
+    # (sigma 20-40 fail here), a much narrower one starts to eat the object.
+    flat = mo.subtract_background(img, sigma=10)
+    fixed = flat > mo.otsu_threshold(flat)
+    iou = lambda m: (m & square).sum() / (m | square).sum()
+    assert iou(raw) < 0.3
+    assert iou(fixed) > 0.7
+
+
+def test_reinhard_colour_space_round_trip():
+    rgb = RNG.uniform(1, 255, size=(16, 16, 3))
+    back = stain.lab_reinhard_to_rgb(stain.rgb_to_lab_reinhard(rgb))
+    assert np.allclose(back, rgb, atol=1e-8)
+
+
+def test_reinhard_matches_target_statistics():
+    rng = np.random.default_rng(5)
+    src = synthetic.render(synthetic.concentration_maps(96, rng),
+                           synthetic.shifted_stains(synthetic.TRUE_HE, 10), rng=rng)
+    tgt = synthetic.render(synthetic.concentration_maps(96, rng), synthetic.TRUE_HE, rng=rng)
+    mean, std = stain.reinhard_stats(tgt)
+    out_mean, out_std = stain.reinhard_stats(stain.reinhard_normalize(src, mean, std))
+    # Not exact: the output is rounded to uint8 and clipped to [0, 255].
+    assert np.allclose(out_mean, mean, atol=0.01)
+    assert np.allclose(out_std, std, rtol=0.1)
+
+
+def test_stain_shift_rotates_estimated_vectors():
+    rng = np.random.default_rng(7)
+    tile = synthetic.render(synthetic.concentration_maps(128, rng), synthetic.TRUE_HE, rng=rng)
+    before = stain.macenko_stain_matrix(tile)
+    after = stain.macenko_stain_matrix(synthetic.stain_shift(tile, degrees=10, scale=1.0))
+    # Haematoxylin moves by about the requested 10 degrees. (Eosin is estimated
+    # less well after the shift; see the README.)
+    assert 7 < stain.angle_deg(before[0], after[0]) < 13
