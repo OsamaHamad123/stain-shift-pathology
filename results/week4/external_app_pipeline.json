@@ -1,0 +1,170 @@
+{
+  "model": "1.1.0",
+  "variant": "int8",
+  "temperature": 0.85,
+  "threshold": 0.8978574003766989,
+  "sets": {
+    "PathMNIST test (reference)": {
+      "tiles": 7180,
+      "rejected_not_tissue": 0.003203342618384401,
+      "warned": 0.005571030640668524,
+      "not_sure": 0.10041782729805014,
+      "answered": 0.8963788300835654,
+      "answered_as": {
+        "adipose": 1292,
+        "background": 843,
+        "debris": 339,
+        "lymphocytes": 592,
+        "mucus": 934,
+        "smooth muscle": 439,
+        "normal mucosa": 669,
+        "stroma": 193,
+        "tumour epithelium": 1135
+      },
+      "accuracy_all": 0.9561281337047354,
+      "error_on_answered": 0.0127408328154133
+    },
+    "Kather-2016 TUMOR": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.6592,
+      "warned": 0.008,
+      "not_sure": 0.1808,
+      "answered": 0.16,
+      "answered_as": {
+        "debris": 10,
+        "mucus": 1,
+        "stroma": 1,
+        "tumour epithelium": 88
+      },
+      "accuracy_all": 0.3616,
+      "error_on_answered": 0.12
+    },
+    "Kather-2016 STROMA": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.0016,
+      "warned": 0.0192,
+      "not_sure": 0.6928,
+      "answered": 0.3056,
+      "answered_as": {
+        "debris": 22,
+        "mucus": 40,
+        "smooth muscle": 84,
+        "stroma": 44,
+        "tumour epithelium": 1
+      },
+      "accuracy_all": 0.5456,
+      "error_on_answered": 0.3298429319371728
+    },
+    "Kather-2016 COMPLEX": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.1408,
+      "warned": 0.0208,
+      "not_sure": 0.72,
+      "answered": 0.1392,
+      "answered_as": {
+        "background": 4,
+        "debris": 18,
+        "mucus": 47,
+        "smooth muscle": 2,
+        "stroma": 12,
+        "tumour epithelium": 4
+      }
+    },
+    "Kather-2016 LYMPHO": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.8432,
+      "warned": 0.0032,
+      "not_sure": 0.1408,
+      "answered": 0.016,
+      "answered_as": {
+        "debris": 5,
+        "mucus": 5
+      },
+      "accuracy_all": 0.04,
+      "error_on_answered": 1.0
+    },
+    "Kather-2016 DEBRIS": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.0016,
+      "warned": 0.0352,
+      "not_sure": 0.3664,
+      "answered": 0.632,
+      "answered_as": {
+        "debris": 124,
+        "mucus": 271
+      },
+      "accuracy_all": 0.9216,
+      "error_on_answered": 0.0
+    },
+    "Kather-2016 MUCOSA": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.3552,
+      "warned": 0.0272,
+      "not_sure": 0.3104,
+      "answered": 0.3344,
+      "answered_as": {
+        "mucus": 99,
+        "normal mucosa": 110
+      },
+      "accuracy_all": 0.3312,
+      "error_on_answered": 0.47368421052631576
+    },
+    "Kather-2016 ADIPOSE": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.0432,
+      "warned": 0.3712,
+      "not_sure": 0.6624,
+      "answered": 0.2944,
+      "answered_as": {
+        "adipose": 181,
+        "mucus": 3
+      },
+      "accuracy_all": 0.792,
+      "error_on_answered": 0.016304347826086956
+    },
+    "Kather-2016 EMPTY": {
+      "tiles": 625,
+      "rejected_not_tissue": 0.984,
+      "warned": 0.0128,
+      "not_sure": 0.0128,
+      "answered": 0.0032,
+      "answered_as": {
+        "background": 1,
+        "debris": 1
+      },
+      "accuracy_all": 0.9952,
+      "error_on_answered": 0.5
+    },
+    "CIFAR-10 photos": {
+      "tiles": 2000,
+      "rejected_not_tissue": 0.937,
+      "warned": 0.0195,
+      "not_sure": 0.0285,
+      "answered": 0.0345,
+      "answered_as": {
+        "adipose": 3,
+        "background": 63,
+        "mucus": 3
+      }
+    },
+    "scikit-image photo crops": {
+      "tiles": 600,
+      "rejected_not_tissue": 0.9733333333333334,
+      "warned": 0.013333333333333334,
+      "not_sure": 0.011666666666666667,
+      "answered": 0.015,
+      "answered_as": {
+        "background": 7,
+        "debris": 2
+      }
+    },
+    "IHC-stained tissue (not H&E)": {
+      "tiles": 40,
+      "rejected_not_tissue": 1.0,
+      "warned": 0.0,
+      "not_sure": 0.0,
+      "answered": 0.0,
+      "answered_as": {}
+    }
+  }
+}

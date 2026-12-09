@@ -1,0 +1,1033 @@
+{
+  "data": {
+    "kather2016_tiles": 5000,
+    "per_class": {
+      "TUMOR": 625,
+      "STROMA": 625,
+      "COMPLEX": 625,
+      "LYMPHO": 625,
+      "DEBRIS": 625,
+      "MUCOSA": 625,
+      "ADIPOSE": 625,
+      "EMPTY": 625
+    },
+    "non_tissue": {
+      "CIFAR-10 photos": 2000,
+      "scikit-image photo crops": 600,
+      "IHC-stained tissue (not H&E)": 40
+    }
+  },
+  "mapping": {
+    "TUMOR": [
+      "tumour epithelium"
+    ],
+    "STROMA": [
+      "smooth muscle",
+      "stroma"
+    ],
+    "LYMPHO": [
+      "lymphocytes"
+    ],
+    "DEBRIS": [
+      "debris",
+      "mucus"
+    ],
+    "MUCOSA": [
+      "normal mucosa"
+    ],
+    "ADIPOSE": [
+      "adipose"
+    ],
+    "EMPTY": [
+      "background"
+    ]
+  },
+  "configs": {
+    "none": {
+      "pathmnist_test_ens_acc": 0.9318941504178273,
+      "single_acc": 0.11489523809523809,
+      "single_acc_seeds": [
+        0.16,
+        0.08,
+        0.10468571428571428
+      ],
+      "ens_tta_acc": 0.10742857142857143,
+      "per_class_recall_ens": {
+        "TUMOR": 0.0,
+        "STROMA": 0.0752,
+        "LYMPHO": 0.0,
+        "DEBRIS": 0.6688,
+        "MUCOSA": 0.0,
+        "ADIPOSE": 0.008,
+        "EMPTY": 0.0
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "background": 331,
+          "debris": 284,
+          "mucus": 10
+        },
+        "STROMA": {
+          "background": 167,
+          "mucus": 410,
+          "smooth muscle": 47,
+          "tumour epithelium": 1
+        },
+        "COMPLEX": {
+          "background": 321,
+          "debris": 47,
+          "mucus": 204,
+          "smooth muscle": 43,
+          "tumour epithelium": 10
+        },
+        "LYMPHO": {
+          "background": 261,
+          "debris": 331,
+          "mucus": 21,
+          "smooth muscle": 12
+        },
+        "DEBRIS": {
+          "background": 116,
+          "debris": 23,
+          "mucus": 395,
+          "smooth muscle": 83,
+          "tumour epithelium": 8
+        },
+        "MUCOSA": {
+          "background": 174,
+          "debris": 222,
+          "mucus": 228,
+          "tumour epithelium": 1
+        },
+        "ADIPOSE": {
+          "adipose": 5,
+          "mucus": 180,
+          "smooth muscle": 440
+        },
+        "EMPTY": {
+          "smooth muscle": 625
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.34479963779449463,
+        "coverage": 0.9424,
+        "risk": 0.8935241329129275,
+        "aurc": 0.9406813632314068
+      },
+      "selective_single": {
+        "coverage": 0.8982095238095238,
+        "risk": 0.8997796485227019
+      },
+      "complex_accepted": 0.7824,
+      "complex_predicted": {
+        "background": 321,
+        "debris": 47,
+        "mucus": 204,
+        "smooth muscle": 43,
+        "tumour epithelium": 10
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.971,
+          "mean_confidence": 0.7760840058326721,
+          "predicted": {
+            "adipose": 11,
+            "background": 1580,
+            "debris": 247,
+            "mucus": 15,
+            "smooth muscle": 145,
+            "tumour epithelium": 2
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8281082520891365
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.9716666666666667,
+          "mean_confidence": 0.7181104421615601,
+          "predicted": {
+            "adipose": 52,
+            "background": 483,
+            "debris": 40,
+            "lymphocytes": 10,
+            "mucus": 2,
+            "smooth muscle": 13
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8253119777158774
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 1.0,
+          "mean_confidence": 0.6071317791938782,
+          "predicted": {
+            "background": 32,
+            "smooth muscle": 8
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9419428969359331
+        }
+      }
+    },
+    "macenko": {
+      "pathmnist_test_ens_acc": 0.9274373259052925,
+      "single_acc": 0.5827809523809523,
+      "single_acc_seeds": [
+        0.5803428571428572,
+        0.5940571428571428,
+        0.5739428571428571
+      ],
+      "ens_tta_acc": 0.5858285714285715,
+      "per_class_recall_ens": {
+        "TUMOR": 0.968,
+        "STROMA": 0.9072,
+        "LYMPHO": 0.3808,
+        "DEBRIS": 0.816,
+        "MUCOSA": 0.8064,
+        "ADIPOSE": 0.128,
+        "EMPTY": 0.0944
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "lymphocytes": 1,
+          "mucus": 10,
+          "normal mucosa": 3,
+          "stroma": 6,
+          "tumour epithelium": 605
+        },
+        "STROMA": {
+          "debris": 9,
+          "mucus": 41,
+          "smooth muscle": 199,
+          "stroma": 368,
+          "tumour epithelium": 8
+        },
+        "COMPLEX": {
+          "debris": 8,
+          "mucus": 21,
+          "smooth muscle": 15,
+          "stroma": 394,
+          "tumour epithelium": 187
+        },
+        "LYMPHO": {
+          "background": 5,
+          "debris": 26,
+          "lymphocytes": 238,
+          "smooth muscle": 3,
+          "normal mucosa": 11,
+          "stroma": 70,
+          "tumour epithelium": 272
+        },
+        "DEBRIS": {
+          "adipose": 3,
+          "background": 8,
+          "debris": 165,
+          "mucus": 345,
+          "smooth muscle": 72,
+          "normal mucosa": 2,
+          "stroma": 29,
+          "tumour epithelium": 1
+        },
+        "MUCOSA": {
+          "adipose": 3,
+          "mucus": 28,
+          "normal mucosa": 504,
+          "stroma": 3,
+          "tumour epithelium": 87
+        },
+        "ADIPOSE": {
+          "adipose": 80,
+          "background": 44,
+          "debris": 6,
+          "mucus": 14,
+          "smooth muscle": 474,
+          "normal mucosa": 1,
+          "tumour epithelium": 6
+        },
+        "EMPTY": {
+          "background": 59,
+          "debris": 1,
+          "mucus": 1,
+          "smooth muscle": 564
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.7784941792488098,
+        "coverage": 0.6253714285714286,
+        "risk": 0.3139619883040936,
+        "aurc": 0.24718081641153716
+      },
+      "selective_single": {
+        "coverage": 0.6052571428571428,
+        "risk": 0.2830734861623943
+      },
+      "complex_accepted": 0.6224,
+      "complex_predicted": {
+        "debris": 8,
+        "mucus": 21,
+        "smooth muscle": 15,
+        "stroma": 394,
+        "tumour epithelium": 187
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.964,
+          "mean_confidence": 0.9645756483078003,
+          "predicted": {
+            "adipose": 5,
+            "background": 1989,
+            "debris": 4,
+            "mucus": 1,
+            "normal mucosa": 1
+          },
+          "shift_auroc_vs_pathmnist_test": 0.45226382311977714
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.615,
+          "mean_confidence": 0.8003818392753601,
+          "predicted": {
+            "adipose": 115,
+            "background": 344,
+            "debris": 20,
+            "mucus": 73,
+            "smooth muscle": 22,
+            "normal mucosa": 6,
+            "stroma": 10,
+            "tumour epithelium": 10
+          },
+          "shift_auroc_vs_pathmnist_test": 0.7060171773444754
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.0,
+          "mean_confidence": 0.47117263078689575,
+          "predicted": {
+            "background": 2,
+            "mucus": 11,
+            "smooth muscle": 13,
+            "normal mucosa": 6,
+            "stroma": 3,
+            "tumour epithelium": 5
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9691295264623956
+        }
+      }
+    },
+    "reinhard": {
+      "pathmnist_test_ens_acc": 0.9295264623955432,
+      "single_acc": 0.45462857142857144,
+      "single_acc_seeds": [
+        0.4368,
+        0.4761142857142857,
+        0.4509714285714286
+      ],
+      "ens_tta_acc": 0.4701714285714286,
+      "per_class_recall_ens": {
+        "TUMOR": 0.6,
+        "STROMA": 0.728,
+        "LYMPHO": 0.0,
+        "DEBRIS": 0.5584,
+        "MUCOSA": 0.3568,
+        "ADIPOSE": 0.5344,
+        "EMPTY": 0.5136
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "adipose": 3,
+          "background": 143,
+          "debris": 48,
+          "mucus": 3,
+          "normal mucosa": 1,
+          "stroma": 52,
+          "tumour epithelium": 375
+        },
+        "STROMA": {
+          "adipose": 26,
+          "background": 122,
+          "debris": 18,
+          "mucus": 4,
+          "smooth muscle": 62,
+          "stroma": 393
+        },
+        "COMPLEX": {
+          "adipose": 2,
+          "background": 125,
+          "debris": 11,
+          "mucus": 4,
+          "smooth muscle": 8,
+          "stroma": 448,
+          "tumour epithelium": 27
+        },
+        "LYMPHO": {
+          "background": 190,
+          "debris": 60,
+          "mucus": 1,
+          "normal mucosa": 2,
+          "stroma": 202,
+          "tumour epithelium": 170
+        },
+        "DEBRIS": {
+          "adipose": 58,
+          "background": 127,
+          "debris": 148,
+          "mucus": 201,
+          "smooth muscle": 64,
+          "stroma": 27
+        },
+        "MUCOSA": {
+          "adipose": 8,
+          "background": 28,
+          "debris": 3,
+          "mucus": 221,
+          "normal mucosa": 223,
+          "stroma": 109,
+          "tumour epithelium": 33
+        },
+        "ADIPOSE": {
+          "adipose": 334,
+          "background": 209,
+          "debris": 18,
+          "mucus": 15,
+          "smooth muscle": 49
+        },
+        "EMPTY": {
+          "background": 321,
+          "debris": 304
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.6112493872642517,
+        "coverage": 0.6052571428571428,
+        "risk": 0.45203927492447127,
+        "aurc": 0.4046409025793576
+      },
+      "selective_single": {
+        "coverage": 0.5958857142857142,
+        "risk": 0.46426033411528644
+      },
+      "complex_accepted": 0.7136,
+      "complex_predicted": {
+        "adipose": 2,
+        "background": 125,
+        "debris": 11,
+        "mucus": 4,
+        "smooth muscle": 8,
+        "stroma": 448,
+        "tumour epithelium": 27
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 1.0,
+          "mean_confidence": 0.9985236525535583,
+          "predicted": {
+            "background": 2000
+          },
+          "shift_auroc_vs_pathmnist_test": 0.16167726323119777
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.835,
+          "mean_confidence": 0.8472839593887329,
+          "predicted": {
+            "adipose": 2,
+            "background": 496,
+            "debris": 90,
+            "smooth muscle": 12
+          },
+          "shift_auroc_vs_pathmnist_test": 0.6647547585886723
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.9,
+          "mean_confidence": 0.79424649477005,
+          "predicted": {
+            "background": 37,
+            "smooth muscle": 3
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8539206128133705
+        }
+      }
+    },
+    "hedaug": {
+      "pathmnist_test_ens_acc": 0.9520891364902507,
+      "single_acc": 0.24114285714285713,
+      "single_acc_seeds": [
+        0.2555428571428571,
+        0.23405714285714285,
+        0.23382857142857144
+      ],
+      "ens_tta_acc": 0.2393142857142857,
+      "per_class_recall_ens": {
+        "TUMOR": 0.0032,
+        "STROMA": 0.4336,
+        "LYMPHO": 0.0,
+        "DEBRIS": 0.7744,
+        "MUCOSA": 0.0128,
+        "ADIPOSE": 0.4368,
+        "EMPTY": 0.0144
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "adipose": 1,
+          "background": 185,
+          "debris": 413,
+          "mucus": 23,
+          "stroma": 1,
+          "tumour epithelium": 2
+        },
+        "STROMA": {
+          "adipose": 1,
+          "background": 135,
+          "debris": 2,
+          "mucus": 215,
+          "smooth muscle": 146,
+          "stroma": 125,
+          "tumour epithelium": 1
+        },
+        "COMPLEX": {
+          "adipose": 1,
+          "background": 260,
+          "debris": 98,
+          "mucus": 188,
+          "smooth muscle": 38,
+          "stroma": 39,
+          "tumour epithelium": 1
+        },
+        "LYMPHO": {
+          "background": 249,
+          "debris": 338,
+          "mucus": 15,
+          "smooth muscle": 23
+        },
+        "DEBRIS": {
+          "adipose": 1,
+          "background": 98,
+          "debris": 63,
+          "mucus": 421,
+          "smooth muscle": 25,
+          "normal mucosa": 6,
+          "stroma": 10,
+          "tumour epithelium": 1
+        },
+        "MUCOSA": {
+          "background": 41,
+          "debris": 42,
+          "mucus": 534,
+          "normal mucosa": 8
+        },
+        "ADIPOSE": {
+          "adipose": 273,
+          "background": 1,
+          "debris": 5,
+          "mucus": 123,
+          "smooth muscle": 219,
+          "normal mucosa": 2,
+          "tumour epithelium": 2
+        },
+        "EMPTY": {
+          "background": 9,
+          "debris": 15,
+          "mucus": 3,
+          "smooth muscle": 598
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.601739227771759,
+        "coverage": 0.5881142857142857,
+        "risk": 0.7500971628449281,
+        "aurc": 0.7457504528723117
+      },
+      "selective_single": {
+        "coverage": 0.5923809523809523,
+        "risk": 0.7496354728017401
+      },
+      "complex_accepted": 0.5808,
+      "complex_predicted": {
+        "adipose": 1,
+        "background": 260,
+        "debris": 98,
+        "mucus": 188,
+        "smooth muscle": 38,
+        "stroma": 39,
+        "tumour epithelium": 1
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.8855,
+          "mean_confidence": 0.8465782403945923,
+          "predicted": {
+            "adipose": 84,
+            "background": 1865,
+            "debris": 39,
+            "mucus": 6,
+            "smooth muscle": 6
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8190686281337047
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.66,
+          "mean_confidence": 0.7209262251853943,
+          "predicted": {
+            "adipose": 130,
+            "background": 302,
+            "debris": 86,
+            "mucus": 30,
+            "smooth muscle": 11,
+            "normal mucosa": 3,
+            "stroma": 19,
+            "tumour epithelium": 19
+          },
+          "shift_auroc_vs_pathmnist_test": 0.874341573816156
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.2,
+          "mean_confidence": 0.4534119665622711,
+          "predicted": {
+            "adipose": 4,
+            "debris": 8,
+            "mucus": 4,
+            "smooth muscle": 5,
+            "stroma": 19
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9803272980501393
+        }
+      }
+    },
+    "robust": {
+      "pathmnist_test_ens_acc": 0.962116991643454,
+      "single_acc": 0.5690666666666667,
+      "single_acc_seeds": [
+        0.5682285714285714,
+        0.5837714285714286,
+        0.5552
+      ],
+      "ens_tta_acc": 0.5728,
+      "per_class_recall_ens": {
+        "TUMOR": 0.3568,
+        "STROMA": 0.6256,
+        "LYMPHO": 0.0464,
+        "DEBRIS": 0.9104,
+        "MUCOSA": 0.2992,
+        "ADIPOSE": 0.776,
+        "EMPTY": 0.9952
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "background": 41,
+          "debris": 322,
+          "lymphocytes": 1,
+          "mucus": 36,
+          "stroma": 2,
+          "tumour epithelium": 223
+        },
+        "STROMA": {
+          "debris": 32,
+          "mucus": 198,
+          "smooth muscle": 194,
+          "stroma": 197,
+          "tumour epithelium": 4
+        },
+        "COMPLEX": {
+          "background": 10,
+          "debris": 95,
+          "mucus": 344,
+          "smooth muscle": 5,
+          "stroma": 118,
+          "tumour epithelium": 53
+        },
+        "LYMPHO": {
+          "background": 100,
+          "debris": 375,
+          "lymphocytes": 29,
+          "mucus": 62,
+          "smooth muscle": 7,
+          "stroma": 13,
+          "tumour epithelium": 39
+        },
+        "DEBRIS": {
+          "adipose": 1,
+          "background": 3,
+          "debris": 157,
+          "mucus": 412,
+          "smooth muscle": 5,
+          "normal mucosa": 4,
+          "stroma": 30,
+          "tumour epithelium": 13
+        },
+        "MUCOSA": {
+          "background": 4,
+          "debris": 3,
+          "mucus": 421,
+          "normal mucosa": 187,
+          "tumour epithelium": 10
+        },
+        "ADIPOSE": {
+          "adipose": 485,
+          "background": 49,
+          "debris": 1,
+          "mucus": 36,
+          "smooth muscle": 50,
+          "normal mucosa": 2,
+          "tumour epithelium": 2
+        },
+        "EMPTY": {
+          "background": 622,
+          "debris": 1,
+          "smooth muscle": 1,
+          "tumour epithelium": 1
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.8065354228019714,
+        "coverage": 0.36982857142857145,
+        "risk": 0.2503090234857849,
+        "aurc": 0.2774785859507232
+      },
+      "selective_single": {
+        "coverage": 0.3143619047619048,
+        "risk": 0.33059112105930394
+      },
+      "complex_accepted": 0.0944,
+      "complex_predicted": {
+        "background": 10,
+        "debris": 95,
+        "mucus": 344,
+        "smooth muscle": 5,
+        "stroma": 118,
+        "tumour epithelium": 53
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.535,
+          "mean_confidence": 0.7780607342720032,
+          "predicted": {
+            "adipose": 139,
+            "background": 1543,
+            "debris": 37,
+            "mucus": 203,
+            "smooth muscle": 7,
+            "normal mucosa": 6,
+            "stroma": 3,
+            "tumour epithelium": 62
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8472666086350975
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.40166666666666667,
+          "mean_confidence": 0.7283487915992737,
+          "predicted": {
+            "adipose": 18,
+            "background": 280,
+            "debris": 83,
+            "mucus": 106,
+            "smooth muscle": 12,
+            "normal mucosa": 15,
+            "stroma": 7,
+            "tumour epithelium": 79
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8678009517177344
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.025,
+          "mean_confidence": 0.539090096950531,
+          "predicted": {
+            "adipose": 1,
+            "background": 13,
+            "mucus": 6,
+            "normal mucosa": 15,
+            "stroma": 4,
+            "tumour epithelium": 1
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9729108635097493
+        }
+      }
+    },
+    "robust wide": {
+      "pathmnist_test_ens_acc": 0.9591922005571031,
+      "single_acc": 0.5504000000000001,
+      "single_acc_seeds": [
+        0.5444571428571429,
+        0.56,
+        0.5467428571428572
+      ],
+      "ens_tta_acc": 0.5538285714285714,
+      "per_class_recall_ens": {
+        "TUMOR": 0.2384,
+        "STROMA": 0.584,
+        "LYMPHO": 0.0576,
+        "DEBRIS": 0.9312,
+        "MUCOSA": 0.2208,
+        "ADIPOSE": 0.8496,
+        "EMPTY": 0.9952
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "background": 38,
+          "debris": 411,
+          "mucus": 24,
+          "stroma": 3,
+          "tumour epithelium": 149
+        },
+        "STROMA": {
+          "background": 7,
+          "debris": 85,
+          "mucus": 162,
+          "smooth muscle": 225,
+          "stroma": 140,
+          "tumour epithelium": 6
+        },
+        "COMPLEX": {
+          "background": 49,
+          "debris": 167,
+          "mucus": 261,
+          "smooth muscle": 12,
+          "stroma": 79,
+          "tumour epithelium": 57
+        },
+        "LYMPHO": {
+          "adipose": 1,
+          "background": 95,
+          "debris": 436,
+          "lymphocytes": 36,
+          "mucus": 39,
+          "smooth muscle": 5,
+          "stroma": 4,
+          "tumour epithelium": 9
+        },
+        "DEBRIS": {
+          "adipose": 2,
+          "background": 9,
+          "debris": 162,
+          "mucus": 420,
+          "smooth muscle": 7,
+          "normal mucosa": 3,
+          "stroma": 11,
+          "tumour epithelium": 11
+        },
+        "MUCOSA": {
+          "background": 20,
+          "debris": 7,
+          "mucus": 457,
+          "normal mucosa": 138,
+          "tumour epithelium": 3
+        },
+        "ADIPOSE": {
+          "adipose": 531,
+          "background": 34,
+          "debris": 1,
+          "mucus": 22,
+          "smooth muscle": 34,
+          "normal mucosa": 3
+        },
+        "EMPTY": {
+          "background": 622,
+          "debris": 1,
+          "smooth muscle": 1,
+          "tumour epithelium": 1
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.7105758190155029,
+        "coverage": 0.6473142857142857,
+        "risk": 0.364406779661017,
+        "aurc": 0.33402426981471767
+      },
+      "selective_single": {
+        "coverage": 0.6025142857142857,
+        "risk": 0.369284332361568
+      },
+      "complex_accepted": 0.2912,
+      "complex_predicted": {
+        "background": 49,
+        "debris": 167,
+        "mucus": 261,
+        "smooth muscle": 12,
+        "stroma": 79,
+        "tumour epithelium": 57
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.6865,
+          "mean_confidence": 0.7944937348365784,
+          "predicted": {
+            "adipose": 87,
+            "background": 1627,
+            "debris": 47,
+            "mucus": 173,
+            "smooth muscle": 9,
+            "normal mucosa": 6,
+            "tumour epithelium": 51
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8518554665738162
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.5066666666666667,
+          "mean_confidence": 0.7184805274009705,
+          "predicted": {
+            "adipose": 41,
+            "background": 313,
+            "debris": 85,
+            "mucus": 70,
+            "smooth muscle": 11,
+            "normal mucosa": 10,
+            "stroma": 11,
+            "tumour epithelium": 59
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9139605385329619
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.3,
+          "mean_confidence": 0.5889185070991516,
+          "predicted": {
+            "adipose": 8,
+            "background": 17,
+            "mucus": 1,
+            "normal mucosa": 10,
+            "stroma": 4
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9674303621169916
+        }
+      }
+    },
+    "robust ResNet-18": {
+      "pathmnist_test_ens_acc": 0.9586350974930362,
+      "single_acc": 0.5750095238095239,
+      "single_acc_seeds": [
+        0.5718857142857143,
+        0.5650285714285714,
+        0.5881142857142857
+      ],
+      "ens_tta_acc": 0.5792,
+      "per_class_recall_ens": {
+        "TUMOR": 0.184,
+        "STROMA": 0.6816,
+        "LYMPHO": 0.0672,
+        "DEBRIS": 0.9184,
+        "MUCOSA": 0.384,
+        "ADIPOSE": 0.8368,
+        "EMPTY": 0.9824
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "background": 36,
+          "debris": 383,
+          "lymphocytes": 1,
+          "mucus": 87,
+          "smooth muscle": 1,
+          "stroma": 2,
+          "tumour epithelium": 115
+        },
+        "STROMA": {
+          "adipose": 2,
+          "background": 1,
+          "debris": 23,
+          "mucus": 169,
+          "smooth muscle": 290,
+          "stroma": 136,
+          "tumour epithelium": 4
+        },
+        "COMPLEX": {
+          "background": 8,
+          "debris": 201,
+          "mucus": 282,
+          "smooth muscle": 23,
+          "stroma": 82,
+          "tumour epithelium": 29
+        },
+        "LYMPHO": {
+          "background": 2,
+          "debris": 523,
+          "lymphocytes": 42,
+          "mucus": 49,
+          "smooth muscle": 9
+        },
+        "DEBRIS": {
+          "adipose": 2,
+          "background": 1,
+          "debris": 168,
+          "mucus": 406,
+          "smooth muscle": 8,
+          "normal mucosa": 2,
+          "stroma": 35,
+          "tumour epithelium": 3
+        },
+        "MUCOSA": {
+          "background": 13,
+          "debris": 12,
+          "mucus": 360,
+          "normal mucosa": 240
+        },
+        "ADIPOSE": {
+          "adipose": 523,
+          "background": 14,
+          "debris": 2,
+          "mucus": 50,
+          "smooth muscle": 33,
+          "normal mucosa": 3
+        },
+        "EMPTY": {
+          "background": 614,
+          "debris": 6,
+          "smooth muscle": 3,
+          "normal mucosa": 1,
+          "tumour epithelium": 1
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.6918737888336182,
+        "coverage": 0.7316571428571429,
+        "risk": 0.32833489534520466,
+        "aurc": 0.23671475982329393
+      },
+      "selective_single": {
+        "coverage": 0.6905142857142857,
+        "risk": 0.3238716981125699
+      },
+      "complex_accepted": 0.448,
+      "complex_predicted": {
+        "background": 8,
+        "debris": 201,
+        "mucus": 282,
+        "smooth muscle": 23,
+        "stroma": 82,
+        "tumour epithelium": 29
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.662,
+          "mean_confidence": 0.773801326751709,
+          "predicted": {
+            "adipose": 169,
+            "background": 1399,
+            "debris": 93,
+            "mucus": 295,
+            "smooth muscle": 9,
+            "normal mucosa": 1,
+            "stroma": 1,
+            "tumour epithelium": 33
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8851947771587744
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.5866666666666667,
+          "mean_confidence": 0.7413267493247986,
+          "predicted": {
+            "adipose": 30,
+            "background": 372,
+            "debris": 28,
+            "mucus": 92,
+            "smooth muscle": 12,
+            "normal mucosa": 25,
+            "stroma": 6,
+            "tumour epithelium": 35
+          },
+          "shift_auroc_vs_pathmnist_test": 0.908305129990715
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.475,
+          "mean_confidence": 0.651673436164856,
+          "predicted": {
+            "adipose": 1,
+            "background": 6,
+            "mucus": 5,
+            "normal mucosa": 25,
+            "stroma": 3
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9546692200557103
+        }
+      }
+    }
+  }
+}
