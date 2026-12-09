@@ -20,7 +20,7 @@ Part 3 continues my earlier [selective-prediction study on CIFAR-10](https://git
 
 ## Highlights
 
-- **Part 4: on real external data the models do much worse than under simulated shift.** On tiles from a separately published dataset (Kather 2016), the robust ensemble drops from 96.2% to 57.3%, the plain one to 10.7%; Macenko reaches 58.6%. The 0.5%-error threshold gives 25.0% error.
+- **Part 4: on real external data the models do much worse than under simulated shift.** On tiles from a separately published dataset (Kather 2016), the robust ensemble drops from 96.2% to 57.3%, the plain one to 10.7%; Macenko reaches 58.6%. Combining the two, an idea that came from those results, gives 82.0%. For the robust ensemble, the 0.5%-error threshold gives 25.0% error.
 - **Part 2: under simulated shift, stain normalisation is not a free fix and robust augmentation works best.** On 7,180 test tiles from other patients, a simulated stain shift drops a plain CNN from 92.7% to 17.4%. Macenko normalisation keeps 90.1% but collapses under blur (14.1%) and JPEG (12.6%). Training with stain-colour, blur and JPEG augmentation (including a GPU JPEG simulator written for this) gives the best clean accuracy (95.7%), stays at 91–95% under mild and medium shifts, and keeps 85.3% under strong sensor noise it never saw in training (plain CNN: 11.9%). Mean ± std over 3 seeds.
 - **Part 3: a confidence threshold is not a safety net under shift, unless the model is robust.** A threshold that gives 0.5% error on validation gives 6.9% on clean test tiles and 18–88% under shift for the plain CNN, which still answers 90–99% of tiles. With robust augmentation the same rule gives 0.9–2.5% error under mild and medium shift (answering 75–89% of tiles). Plain max-softmax ranks errors better than the energy score in 55 of 65 arm × condition pairs, including all 13 for the robust model.
 - **Ensembles and model size.** A 3-seed ensemble with test-time flips lifts the robust model's mean accuracy over 13 test conditions from 89.4% to 90.6%. A ResNet-18 trained from scratch (selected on validation) reaches 92.1% and is strongest under the hardest shifts (stain 15°: 85.7%, unseen noise σ 16: 91.2%), but its validation threshold transfers worse (2.7% error on clean test tiles vs 1.4%).
@@ -319,10 +319,29 @@ All shifts in parts 2 and 3 are simulated. This part is the check on real images
 | robust wide | 95.9 | 55.4 | 48.0 | 24 | 58 | 6 | 93 | 22 | 85 | 100 | 36.4 / 65 |
 | robust ResNet-18 | 95.9 | 57.9 | 51.2 | 18 | 68 | 7 | 92 | 38 | 84 | 98 | 32.8 / 73 |
 
-1. **No model transfers well.** The robust model falls from 96.2% to 57.3%, the plain CNN from 93.2% to 10.7%. The simulated shifts of part 2 underestimated how hard real data is.
+1. **None of these models transfers well.** The robust model falls from 96.2% to 57.3%, the plain CNN from 93.2% to 10.7%. The simulated shifts of part 2 underestimated how hard real data is.
 2. **Macenko is as good as robust augmentation here, and better on tissue** (66.8% vs 50.2% mean recall): tumour 97% vs 36%. It fails on fat and empty glass, where there is little stain to estimate. This revises the part-2 conclusion that augmentation is simply the better choice.
 3. **A bigger network does not help:** ResNet-18 reaches 57.9%.
 4. **The confidence threshold does not protect the user.** The robust ensemble abstains more (it answers 37%), but 25.0% of those answers are wrong, against the 0.5% set on validation.
+
+### Combining the two: Macenko + robust augmentation
+
+Macenko and robust augmentation failed on different external classes, so I trained one more model: normalise every tile with Macenko, then apply the robust augmentation (small CNN, 12 epochs, 3 seeds, everything else unchanged). **This is not a clean held-out result:** the idea came from the external results above. To limit the bias, one configuration was fixed before training and evaluated once, with no tuning afterwards.
+
+3-seed ensemble + TTA, %:
+
+| model | PathMNIST test | mean of 13 simulated conditions | JPEG q 10 | **external** | external, 6 tissue classes (mean recall) | tumour | lymph. | adipose | empty | external error / answered |
+|---|---|---|---|---|---|---|---|---|---|---|
+| macenko | 92.7 | 57.2 | 12.1 | **58.6** | 66.8 | 97 | 38 | 13 | 9 | 31.4 / 63 |
+| robust | 96.2 | 90.6 | 79.9 | **57.3** | 50.2 | 36 | 5 | 78 | 100 | 25.0 / 37 |
+| macenko + robust | 94.2 | 85.9 | 52.6 | **82.0** | 79.2 | 96 | 51 | 68 | 99 | 5.6 / 59 |
+
+- **External accuracy rises to 82.0%** (single models: 81.5, 80.8, 79.4). It beats robust on 10 of the 10 source slides and Macenko on 8 ([`src/external_by_slide.py`](src/external_by_slide.py)). Resampling whole slides gives a gain of 24.7 points over robust (95% interval 14.6 to 38.8) and 23.4 over Macenko (6.6 to 39.3).
+- **It costs accuracy on familiar data and under JPEG.** Macenko's stain estimate is still damaged by compression: 52.6% at quality 10, against 79.9% for robust alone.
+- **Validation would not have chosen it.** Its validation accuracy (97.6%) is below that of the robust model (98.2%). Validation tiles from the training source cannot tell which model transfers.
+- **Still not safe:** 5.6% error on answered tiles instead of 0.5%, and only 51% of lymphocyte tiles recognised.
+
+### Images that are not tissue
 
 Share of non-tissue images accepted with confidence, i.e. above the same threshold (%):
 
@@ -335,8 +354,9 @@ Share of non-tissue images accepted with confidence, i.e. above the same thresho
 | robust | 54 | 40 | 2 |
 | robust wide | 69 | 51 | 30 |
 | robust ResNet-18 | 66 | 59 | 48 |
+| macenko + robust | 19 | 36 | 8 |
 
-The classifier alone accepts about half of ordinary photos, so a separate input check is needed. [`src/external_app_pipeline.py`](src/external_app_pipeline.py) runs the phone app's full pipeline, including that check, on the same images.
+Even the best classifier here accepts a fifth to a third of ordinary photos, so a separate input check is needed. [`src/external_app_pipeline.py`](src/external_app_pipeline.py) runs the phone app's full pipeline, including that check, on the same images.
 
 Why the models fail has not been isolated: stain, darkness, magnification, scanner and label definitions all change at once. Any fix chosen after seeing these results needs a new untouched test set, or a split by slide.
 
@@ -367,6 +387,7 @@ src/
   selective_analysis.py  part 3 (figures 12-13, results/week3/)
   ensemble_tta.py   3-seed ensembles and test-time augmentation, accuracy and selective metrics
   external_eval.py  part 4: all models on Kather 2016 tiles and on non-tissue images (results/week4/)
+  external_by_slide.py  part 4: per-slide comparison with a slide-level bootstrap
   external_app_pipeline.py  part 4: the phone app's pipeline on the same images
   make_report.py    builds the 2-page PDF report (report/report.pdf) from results/*.json
 report/
@@ -406,6 +427,12 @@ python src/train.py --arm robust --seeds 0 1 2 --width 1.5 --epochs 30 --tag _w1
 python src/train.py --arm robust --seeds 0 1 2 --model resnet18 --epochs 30 --tag _r18e30   # ~27 min per seed
 python src/ensemble_tta.py --arms robust --width 1.5 --tag _w15e30
 python src/ensemble_tta.py --arms robust --model resnet18 --tag _r18e30
+# part 4: unzip Kather_texture_2016_image_tiles_5000.zip (258 MB, https://zenodo.org/records/53169) into DIR
+python src/train.py --arm macenko --robust-aug --seeds 0 1 2
+python src/external_eval.py --prepare DIR
+python src/external_eval.py
+python src/external_by_slide.py DIR
+python src/ensemble_tta.py --arms macenko --tag _rob
 python src/make_report.py          # report/report.pdf (needs Chrome or Edge)
 ```
 

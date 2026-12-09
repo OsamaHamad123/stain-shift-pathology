@@ -5,6 +5,7 @@
     python src/train.py --arm reinhard --seeds 0 1 2
     python src/train.py --arm hedaug --seeds 0 1 2    # stain augmentation, no normalisation
     python src/train.py --arm robust --seeds 0 1 2    # stain colour + blur + JPEG augmentation
+    python src/train.py --arm macenko --robust-aug --seeds 0 1 2   # Macenko, then the robust augmentation (tag _rob)
 
 Hyper-parameters are fixed in advance and are the same for every arm. The test
 set is not touched here. Checkpoints go to checkpoints/, per-epoch logs to
@@ -55,7 +56,7 @@ def train_one(arm, seed, train_x, train_y, val_x, val_y, args, device):
             tiles = gx[idx]
             if arm == "hedaug":
                 tiles = hed_jitter(tiles, generator=gen)
-            x = robust_augment(tiles, generator=gen) if arm == "robust" else to_input(tiles)
+            x = robust_augment(tiles, generator=gen) if arm == "robust" or args.robust_aug else to_input(tiles)
             x = augment(x).contiguous(memory_format=layout)
             y = gy[idx]
             # Mixed precision: convolutions run in bfloat16 (about 2x less memory
@@ -93,7 +94,11 @@ def main():
     p.add_argument("--width", type=float, default=1.0, help="channel multiplier (1.0 = 32/64/128)")
     p.add_argument("--model", choices=["small", "resnet18"], default="small")
     p.add_argument("--tag", default="", help="suffix for checkpoint/log names, e.g. _w15e30")
+    p.add_argument("--robust-aug", action="store_true",
+                   help="apply the robust augmentation on top of the arm's normalisation")
     args = p.parse_args()
+    if args.robust_aug and not args.tag:
+        args.tag = "_rob"   # never overwrite the plain arm's checkpoints
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     args.amp = args.amp and device.type == "cuda"
     torch.backends.cudnn.benchmark = True   # pick the fastest conv algorithm for our fixed sizes
@@ -120,7 +125,7 @@ def main():
         model, log = train_one(args.arm, seed, train_x, train_y, val_x, val_y, args, device)
         torch.save(model.state_dict(), ROOT / "checkpoints" / f"cnn_{args.arm}{args.tag}_s{seed}.pt")
         (out_dir / f"{args.arm}{args.tag}_s{seed}.json").write_text(json.dumps({
-            "arm": args.arm, "tag": args.tag, "model": args.model, "width": args.width, "seed": seed, "epochs": args.epochs, "batch": args.batch,
+            "arm": args.arm, "tag": args.tag, "robust_augmentation": args.robust_aug or args.arm == "robust", "model": args.model, "width": args.width, "seed": seed, "epochs": args.epochs, "batch": args.batch,
             "max_lr": args.lr, "mixed_precision_bf16": args.amp, "train_tiles": len(train_x), "val_tiles": len(val_x),
             "normalisation_left_unchanged": {"train": fail_tr, "val": fail_va},
             "environment": {"python": platform.python_version(), "torch": torch.__version__,

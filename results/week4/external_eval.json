@@ -1028,6 +1028,149 @@
           "shift_auroc_vs_pathmnist_test": 0.9546692200557103
         }
       }
+    },
+    "macenko + robust": {
+      "pathmnist_test_ens_acc": 0.9420612813370474,
+      "single_acc": 0.8057904761904763,
+      "single_acc_seeds": [
+        0.8148571428571428,
+        0.8084571428571429,
+        0.7940571428571429
+      ],
+      "ens_tta_acc": 0.8198857142857143,
+      "per_class_recall_ens": {
+        "TUMOR": 0.9552,
+        "STROMA": 0.8928,
+        "LYMPHO": 0.5056,
+        "DEBRIS": 0.8544,
+        "MUCOSA": 0.8656,
+        "ADIPOSE": 0.6784,
+        "EMPTY": 0.9872
+      },
+      "confusion_ens": {
+        "TUMOR": {
+          "debris": 6,
+          "lymphocytes": 2,
+          "mucus": 7,
+          "smooth muscle": 2,
+          "normal mucosa": 2,
+          "stroma": 9,
+          "tumour epithelium": 597
+        },
+        "STROMA": {
+          "debris": 8,
+          "mucus": 55,
+          "smooth muscle": 369,
+          "stroma": 189,
+          "tumour epithelium": 4
+        },
+        "COMPLEX": {
+          "debris": 20,
+          "mucus": 31,
+          "smooth muscle": 48,
+          "stroma": 353,
+          "tumour epithelium": 173
+        },
+        "LYMPHO": {
+          "debris": 58,
+          "lymphocytes": 316,
+          "smooth muscle": 10,
+          "normal mucosa": 6,
+          "stroma": 65,
+          "tumour epithelium": 170
+        },
+        "DEBRIS": {
+          "background": 4,
+          "debris": 166,
+          "mucus": 368,
+          "smooth muscle": 48,
+          "normal mucosa": 3,
+          "stroma": 29,
+          "tumour epithelium": 7
+        },
+        "MUCOSA": {
+          "mucus": 17,
+          "normal mucosa": 541,
+          "tumour epithelium": 67
+        },
+        "ADIPOSE": {
+          "adipose": 424,
+          "background": 68,
+          "debris": 16,
+          "mucus": 52,
+          "smooth muscle": 55,
+          "normal mucosa": 6,
+          "tumour epithelium": 4
+        },
+        "EMPTY": {
+          "background": 617,
+          "debris": 6,
+          "mucus": 1,
+          "tumour epithelium": 1
+        }
+      },
+      "selective_ens": {
+        "threshold": 0.8835678696632385,
+        "coverage": 0.5853714285714285,
+        "risk": 0.055837563451776595,
+        "aurc": 0.06214554183013535
+      },
+      "selective_single": {
+        "coverage": 0.5343238095238095,
+        "risk": 0.06268696526670896
+      },
+      "complex_accepted": 0.2656,
+      "complex_predicted": {
+        "debris": 20,
+        "mucus": 31,
+        "smooth muscle": 48,
+        "stroma": 353,
+        "tumour epithelium": 173
+      },
+      "non_tissue": {
+        "CIFAR-10 photos": {
+          "accepted": 0.1935,
+          "mean_confidence": 0.6823037266731262,
+          "predicted": {
+            "adipose": 191,
+            "background": 876,
+            "debris": 20,
+            "mucus": 652,
+            "smooth muscle": 38,
+            "normal mucosa": 80,
+            "stroma": 10,
+            "tumour epithelium": 133
+          },
+          "shift_auroc_vs_pathmnist_test": 0.8890321378830084
+        },
+        "scikit-image photo crops": {
+          "accepted": 0.36333333333333334,
+          "mean_confidence": 0.7666969895362854,
+          "predicted": {
+            "adipose": 82,
+            "background": 197,
+            "debris": 49,
+            "mucus": 127,
+            "smooth muscle": 27,
+            "normal mucosa": 6,
+            "stroma": 7,
+            "tumour epithelium": 105
+          },
+          "shift_auroc_vs_pathmnist_test": 0.821280060352832
+        },
+        "IHC-stained tissue (not H&E)": {
+          "accepted": 0.075,
+          "mean_confidence": 0.6498940587043762,
+          "predicted": {
+            "mucus": 18,
+            "smooth muscle": 1,
+            "normal mucosa": 6,
+            "stroma": 5,
+            "tumour epithelium": 10
+          },
+          "shift_auroc_vs_pathmnist_test": 0.9208600278551532
+        }
+      }
     }
   }
 }

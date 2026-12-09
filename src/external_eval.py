@@ -56,7 +56,11 @@ CONFIGS = [  # (name, arm, checkpoint tag, model, width)
     ("none", "none", "", "small", 1.0), ("macenko", "macenko", "", "small", 1.0),
     ("reinhard", "reinhard", "", "small", 1.0), ("hedaug", "hedaug", "", "small", 1.0),
     ("robust", "robust", "", "small", 1.0), ("robust wide", "robust", "_w15e30", "small", 1.5),
-    ("robust ResNet-18", "robust", "_r18e30", "resnet18", 1.0)]
+    ("robust ResNet-18", "robust", "_r18e30", "resnet18", 1.0),
+    # Added after the first seven had been evaluated here: the idea came from
+    # their results on these tiles, so its score is not a clean held-out test.
+    # One configuration, fixed before training and evaluated once.
+    ("macenko + robust", "macenko", "_rob", "small", 1.0)]
 TARGET_RISK = 0.005
 
 
@@ -120,6 +124,7 @@ def softmax(z):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prepare", type=Path)
+    ap.add_argument("--only", nargs="+", help="evaluate only these configs and merge them into the saved results")
     args = ap.parse_args()
     if args.prepare:
         return prepare(args.prepare)
@@ -144,7 +149,12 @@ def main():
     res = {"data": {"kather2016_tiles": int(len(kx)), "per_class": {n: int((ky == i).sum()) for i, n in enumerate(K16_CLASSES)},
                     "non_tissue": {k: int(len(v)) for k, v in neg.items()}},
            "mapping": {k: sorted(CLASSES[i] for i in v) for k, v in ACCEPT.items()}, "configs": {}}
+    saved = ROOT / "results" / "week4" / "external_eval.json"
+    if args.only:
+        res["configs"] = json.loads(saved.read_text())["configs"]
     for name, arm, tag, mname, width in CONFIGS:
+        if args.only and name not in args.only:
+            continue
         ckpts = sorted((ROOT / "checkpoints").glob(f"cnn_{arm}{tag}_s*.pt"))
         models = []
         for p in ckpts:
