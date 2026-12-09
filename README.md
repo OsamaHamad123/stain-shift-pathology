@@ -11,16 +11,17 @@ Two hospitals can stain and scan the same kind of tissue and produce images of v
 | Part | Question | Status |
 |---|---|---|
 | **1. Classical image processing** | Can I build the core operations (filtering, edges, Fourier, thresholding, morphology, stain separation and normalisation) from first principles and match the reference libraries? | ✅ Done |
-| **2. Stain and scanner shift** | How much does a small CNN on colorectal H&E tiles (PathMNIST) lose under simulated stain, blur and JPEG shift, and does stain normalisation recover it? | ✅ First results |
-| **3. Selective prediction under shift** | If the model may abstain, does a confidence threshold chosen on clean data still hold after the shift? Softmax vs energy scores, several seeds. | ⏳ Planned |
+| **2. Stain and scanner shift** | How much does a small CNN on colorectal H&E tiles (PathMNIST) lose under simulated stain, blur and JPEG shift, and does stain normalisation recover it? | ✅ Done |
+| **3. Selective prediction under shift** | If the model may abstain, does a confidence threshold chosen on clean data still hold after the shift? Softmax vs energy scores, several seeds. | ✅ Done |
 
-Part 3 continues my earlier [selective-prediction study on CIFAR-10](https://github.com/OsamaHamad123/selective-prediction-cifar10). Results are added only after they have been run; nothing below is projected.
+Part 3 continues my earlier [selective-prediction study on CIFAR-10](https://github.com/OsamaHamad123/selective-prediction-cifar10). Every number below comes from a run whose output is saved in `results/`.
 
 ---
 
 ## Highlights
 
-- **Part 2: stain normalisation is not a free fix.** On 7,180 test tiles from other patients, a simulated stain shift drops a plain CNN from 92.7% to 17.4%; Macenko normalisation keeps 90.1%. But the same Macenko model falls to 14.1% under blur and 12.6% under JPEG compression, far below the plain CNN (37.1%, 34.5%). Training with stain augmentation gives the best clean accuracy (94.9%). All results: mean ± std over 3 seeds.
+- **Part 2: stain normalisation is not a free fix; robust augmentation is.** On 7,180 test tiles from other patients, a simulated stain shift drops a plain CNN from 92.7% to 17.4%. Macenko normalisation keeps 90.1% but collapses under blur (14.1%) and JPEG (12.6%). Training with stain-colour, blur and JPEG augmentation (including a GPU JPEG simulator written for this) gives the best clean accuracy (95.7%), stays at 91–95% under mild and medium shifts, and keeps 85.3% under strong sensor noise it never saw in training (plain CNN: 11.9%). Mean ± std over 3 seeds.
+- **Part 3: a confidence threshold is not a safety net under shift, unless the model is robust.** A threshold that gives 0.5% error on validation gives 6.9% on clean test tiles and 18–88% under shift for the plain CNN, which still answers 90–99% of tiles. With robust augmentation the same rule gives 0.9–2.5% error under mild and medium shift (answering 75–89% of tiles). Plain max-softmax ranks errors better than the energy score in 55 of 65 arm × condition pairs, including all 13 for the robust model.
 - **12 image-processing operations written with NumPy only** and checked against OpenCV / scikit-image; **34 tests** run automatically on every push.
 - **Exact or numerically exact agreement** for Gaussian blur (max difference 1.7e-13), median filter, histogram equalisation (0 pixels different), FFT (relative difference 1.2e-16) and H&E colour deconvolution (2.2e-16).
 - **Macenko stain normalisation** cuts the colour error of a stain-shifted synthetic tile from 14.4 to 3.9 (mean absolute RGB error, 0–255), against a known ground truth.
@@ -149,33 +150,40 @@ Note that the shift here is generated with the same stain model Macenko assumes,
 - **Data:** PathMNIST 64×64 ([MedMNIST v2](https://medmnist.com/)): 89,996 training, 10,004 validation and 7,180 test tiles. The test tiles come from different patients (the CRC-VAL-HE-7K set of Kather et al.), so even the "clean" test set is a mild natural shift.
 - **Model:** `SmallCNN` in [`src/model.py`](src/model.py): three blocks of two 3×3 convolutions + batch norm + ReLU + max pooling (32, 64, 128 channels), global average pooling, dropout 0.2, linear layer; 0.29 M parameters.
 - **Training:** 12 epochs, SGD (Nesterov momentum 0.9, weight decay 5e-4), one-cycle learning rate up to 0.1, batch 256, random flips and transposes (the 8 symmetries of a square), bfloat16 mixed precision. Last epoch kept, no early stopping. All settings fixed before any test evaluation and identical for every arm.
-- **Four arms**, each trained with 3 seeds (12 models, about 4 minutes each on a laptop RTX 3050):
+- **Five arms**, each trained with 3 seeds (15 models, 4–5 minutes each on a laptop RTX 3050):
   - **none**: raw tiles;
   - **Macenko**: every training, validation and test tile normalised to a target fitted on 2,000 training tiles;
   - **Reinhard**: the same with Reinhard colour transfer;
-  - **stain augmentation** (`hedaug`): raw tiles, but during training each tile's haematoxylin, eosin and DAB amounts are randomly scaled by ±20% and shifted by ±0.05 OD (after Tellez et al.).
+  - **stain augmentation** (`hedaug`): raw tiles, but during training each tile's haematoxylin, eosin and DAB amounts are randomly scaled by ±20% and shifted by ±0.05 OD (after Tellez et al.);
+  - **robust augmentation** (`robust`), added after the first four arms had been evaluated: during training each tile goes through (1) stain-colour jitter: the H and E colour vectors used to re-render it are rotated by up to 10° and the amounts scaled by ±30%, (2) Gaussian blur with σ uniform in [0, 1] on half the tiles, (3) JPEG with quality uniform in [30, 95] and 4:2:0 colour subsampling on half the tiles. All three run on the GPU ([`src/model.py`](src/model.py)); the JPEG step is a re-implementation (YCbCr, 8×8 DCT, standard quantisation tables) that matches OpenCV to about 1 grey level, against 4–8 levels of JPEG damage (tested in `tests/test_model.py`). The test shifts use OpenCV, not this simulator.
 - **Shifts** ([`src/shifts.py`](src/shifts.py)), applied to the raw test tiles, then each arm applies its own normalisation:
   - **stain**: each tile's own stain vectors rotated by 5°/10°/15° and stain amount ×1.1/1.3/1.5;
   - **blur**: Gaussian σ = 0.6/1.0/1.5 px;
-  - **JPEG**: quality 50/25/10 (OpenCV, default 4:2:0 colour subsampling).
+  - **JPEG**: quality 50/25/10 (OpenCV, default 4:2:0 colour subsampling);
+  - **noise** (held out): Gaussian noise σ = 4/8/16 grey levels. No arm sees noise during training.
+
+For the robust arm, the strongest level of stain (15°), blur (σ 1.5) and JPEG (quality 25 and 10) lie outside its training ranges, and noise is a different kind of damage altogether; these are the fair tests of whether it generalises.
 
 Numbers from `python src/evaluate_shift.py`, saved in [`results/week2/shift_results.json`](results/week2/shift_results.json).
 
 ### Results: test accuracy (%), mean ± std over 3 seeds
 
-| Condition | none | Macenko | Reinhard | stain augmentation |
-|---|---|---|---|---|
-| validation (same source as training) | 99.48 ± 0.04 | 98.54 ± 0.04 | 99.08 ± 0.05 | 99.15 ± 0.04 |
-| **test, clean** | 92.66 ± 0.63 | 92.13 ± 0.59 | 92.09 ± 0.52 | **94.86 ± 0.10** |
-| stain 5° × 1.1 | 47.87 ± 4.62 | **91.30 ± 0.51** | 63.78 ± 2.01 | 70.60 ± 5.45 |
-| stain 10° × 1.3 | 24.41 ± 5.58 | **90.71 ± 0.66** | 40.53 ± 0.75 | 37.75 ± 2.02 |
-| stain 15° × 1.5 | 17.38 ± 2.68 | **90.06 ± 0.71** | 29.07 ± 0.34 | 20.49 ± 2.42 |
-| blur σ 0.6 | 73.27 ± 1.35 | **81.75 ± 1.97** | 81.59 ± 1.74 | 76.46 ± 1.47 |
-| blur σ 1.0 | 49.85 ± 0.83 | 36.63 ± 2.73 | 49.38 ± 3.89 | 48.45 ± 3.08 |
-| blur σ 1.5 | 37.06 ± 4.24 | 14.11 ± 1.76 | 35.61 ± 2.80 | 37.50 ± 2.67 |
-| JPEG 50 | **61.21 ± 1.23** | 32.52 ± 2.08 | 31.14 ± 1.03 | 50.47 ± 2.70 |
-| JPEG 25 | **57.56 ± 1.23** | 17.56 ± 0.71 | 24.40 ± 1.10 | 43.48 ± 2.75 |
-| JPEG 10 | **34.52 ± 2.38** | 12.63 ± 0.42 | 16.78 ± 1.79 | 30.94 ± 4.91 |
+| Condition | none | Macenko | Reinhard | stain aug. | robust aug. |
+|---|---|---|---|---|---|
+| validation (same source as training) | 99.5 ± 0.0 | 98.5 ± 0.0 | 99.1 ± 0.1 | 99.2 ± 0.0 | 98.0 ± 0.1 |
+| **test, clean** | 92.7 ± 0.6 | 92.1 ± 0.6 | 92.1 ± 0.5 | 94.9 ± 0.1 | **95.7 ± 0.1** |
+| stain 5° × 1.1 | 47.9 ± 4.6 | 91.3 ± 0.5 | 63.8 ± 2.0 | 70.6 ± 5.4 | **95.1 ± 0.2** |
+| stain 10° × 1.3 | 24.4 ± 5.6 | 90.7 ± 0.7 | 40.5 ± 0.8 | 37.8 ± 2.0 | **90.9 ± 1.5** |
+| stain 15° × 1.5 | 17.4 ± 2.7 | **90.1 ± 0.7** | 29.1 ± 0.3 | 20.5 ± 2.4 | 73.9 ± 7.3 |
+| blur σ 0.6 | 73.3 ± 1.3 | 81.7 ± 2.0 | 81.6 ± 1.7 | 76.5 ± 1.5 | **94.9 ± 0.2** |
+| blur σ 1.0 | 49.9 ± 0.8 | 36.6 ± 2.7 | 49.4 ± 3.9 | 48.4 ± 3.1 | **94.0 ± 0.1** |
+| blur σ 1.5 | 37.1 ± 4.2 | 14.1 ± 1.8 | 35.6 ± 2.8 | 37.5 ± 2.7 | **80.1 ± 1.0** |
+| JPEG 50 | 61.2 ± 1.2 | 32.5 ± 2.1 | 31.1 ± 1.0 | 50.5 ± 2.7 | **93.8 ± 0.3** |
+| JPEG 25 | 57.6 ± 1.2 | 17.6 ± 0.7 | 24.4 ± 1.1 | 43.5 ± 2.7 | **91.7 ± 0.0** |
+| JPEG 10 | 34.5 ± 2.4 | 12.6 ± 0.4 | 16.8 ± 1.8 | 30.9 ± 4.9 | **78.2 ± 1.4** |
+| noise σ 4 (held out) | 80.1 ± 5.2 | 80.3 ± 1.3 | 58.7 ± 4.2 | 87.4 ± 2.0 | **95.5 ± 0.2** |
+| noise σ 8 (held out) | 37.8 ± 3.8 | 63.8 ± 1.8 | 31.0 ± 2.6 | 48.6 ± 10.8 | **93.5 ± 0.3** |
+| noise σ 16 (held out) | 11.9 ± 5.7 | 34.4 ± 9.4 | 16.5 ± 7.1 | 14.2 ± 12.3 | **85.3 ± 1.5** |
 
 ![Accuracy under shift](results/figures/09_accuracy_under_shift.png)
 
@@ -199,15 +207,55 @@ What the models were given, for one test tile:
    | quality 50, 4:4:4 | 74.42 | 58.70 | 34.95 | 74.24 |
 
    At quality 100 with 4:2:0 the plain CNN already loses 8.5 points; with 4:4:4 it loses almost nothing. These models rely on colour at the scale of a single pixel, which subsampling destroys.
-6. **No single defence wins everywhere.** Stain augmentation is the most accurate on clean test data and never the worst; Macenko is best for stain shifts and worst for blur and JPEG. A deployed model needs to know when its input is unlike its training data, which is the question of part 3.
+6. **Among the first four arms, no defence wins everywhere.** Stain augmentation is the most accurate on clean test data; Macenko is best for stain shifts and worst for blur and JPEG.
+7. **Augmenting for the damage, not normalising it away, works best.** The robust arm is the best of all five in 12 of the 13 test conditions, including all three levels of noise, which it never saw (85.3% vs at most 34.4% for the others at σ 16). It is also the most accurate on clean test tiles (95.7%) even though its validation accuracy is the lowest (98.0%): harder training images cost a little on familiar data and buy a lot on unfamiliar data. Its weak point is the strongest stain shift (73.9 ± 7.3%, outside its 10° training range), where Macenko is still better. Its augmentation ranges were chosen after the first four arms' results were known, so the held-out noise family is the most honest number for it.
 
 ### Training behaviour
 
-Training and validation accuracy converge to the same level for every arm and seed (no sign of overfitting); the validation dips in the middle are the high-learning-rate phase of the one-cycle schedule.
+Training and validation accuracy converge to the same level for every arm and seed (no sign of overfitting; for the robust arm training accuracy is lower than validation accuracy because its training tiles are damaged on purpose); the validation dips in the middle are the high-learning-rate phase of the one-cycle schedule.
 
 ![Training curves](results/figures/10_training_curves.png)
 
 Macenko could not estimate stains for 1,356 of the 89,996 training tiles (1.5%, mostly fat and background), which were left unnormalised.
+
+---
+
+## Part 3 — Selective prediction under shift
+
+**Question.** A medical classifier should be allowed to say "I am not sure" and pass the tile to a pathologist. The usual recipe: pick a confidence threshold on validation data so that the accepted predictions reach a target error, then use that threshold in deployment. Does the promised error still hold when the deployment images are shifted? And which confidence score ranks errors best?
+
+### Method
+
+All of part 3 uses the logits saved by `evaluate_shift.py`; no model is retrained. Code: [`src/selective.py`](src/selective.py) (metrics, shared with my [CIFAR-10 study](https://github.com/OsamaHamad123/selective-prediction-cifar10), tested in `tests/test_selective.py`) and [`src/selective_analysis.py`](src/selective_analysis.py). Results: [`results/week3/selective_results.json`](results/week3/selective_results.json).
+
+- **Scores:** maximum softmax probability (MSP), MSP after temperature scaling (temperature fitted on clean validation by NLL; 0.80–0.87 for every arm), and the energy score (log-sum-exp of the logits, Liu et al. 2020).
+- **Threshold:** the lowest score at which the accepted clean **validation** tiles have at most **0.5%** error. It is applied unchanged to every test condition, and I report the coverage (share of tiles answered) and the error on the answered tiles.
+- **AURC:** area under the risk-coverage curve, i.e. the average error over all thresholds (lower is better).
+
+### Results (temperature-scaled MSP, mean over 3 seeds)
+
+Error on the answered tiles (%) / share answered (%), with the threshold chosen for 0.5% error on validation:
+
+| Condition | none | Macenko | Reinhard | stain aug. | robust aug. |
+|---|---|---|---|---|---|
+| test, clean | 6.9 / 99 | 2.9 / 85 | 5.4 / 94 | 3.2 / 96 | **1.3 / 90** |
+| stain 10° × 1.3 | 74.4 / 94 | 3.6 / 83 | 53.9 / 73 | 54.3 / 68 | **1.9 / 75** |
+| blur σ 1.0 | 49.4 / 98 | 57.8 / 60 | 46.7 / 83 | 45.2 / 84 | **1.9 / 85** |
+| JPEG 25 | 40.8 / 94 | 80.6 / 68 | 73.9 / 72 | 55.4 / 86 | **2.5 / 80** |
+| noise σ 8 (held out) | 59.4 / 92 | 24.3 / 63 | 60.2 / 51 | 44.6 / 74 | **1.6 / 85** |
+| noise σ 16 (held out) | 88.2 / 95 | 54.3 / 47 | 81.1 / 42 | 86.4 / 63 | **4.6 / 71** |
+
+![Threshold under shift](results/figures/12_threshold_under_shift.png)
+
+![Risk-coverage curves](results/figures/13_risk_coverage.png)
+
+### What the results say
+
+1. **The promise breaks even without a synthetic shift.** 0.5% error on validation becomes 6.9% on clean test tiles for the plain CNN: validation tiles come from the same patients as training, test tiles do not.
+2. **Under shift, a non-robust model is confidently wrong.** The plain CNN still answers 90–99% of shifted tiles; at the medium and strong levels it gets 41–88% of the answered tiles wrong. Lower accuracy did not make it less confident, so the threshold barely filters anything.
+3. **With robust augmentation the threshold keeps most of its meaning.** At mild and medium shifts the error on answered tiles stays at 0.9–2.5% while the model answers 75–89%; as the damage grows, it answers fewer tiles instead of making more mistakes. At the strongest levels the error rises to 4.6–9.2%, still far from 0.5%. The threshold never quite delivers its promise on a new source of images.
+4. **Max softmax ranks errors better than the energy score** in 55 of 65 arm × condition pairs and in all 13 conditions for the robust arm (AURC on clean test: 0.55% vs 1.53%). The 10 exceptions are all on heavily damaged images where accuracy is 12–64% and both scores are poor. This matches what I found on CIFAR-10. Temperature scaling changes AURC very little, because it rarely changes the ranking.
+5. **Confidence alone is a weak shift detector.** Telling clean from shifted test tiles by the robust model's MSP gives AUROC 0.53–0.77: the robust model is, by design, fairly confident on shifted tiles that it still classifies correctly. A deployed system should also check the input itself (for example blur and colour statistics) rather than rely on the classifier's confidence.
 
 ---
 
@@ -232,9 +280,12 @@ src/
   plot_training.py  training curves (figure 10)
   shift_examples.py one tile under every condition (figure 11)
   jpeg_chroma_check.py  4:2:0 vs 4:4:4 JPEG diagnostic
+  selective.py      selective-prediction metrics: risk-coverage, AURC, thresholds, ECE, energy, temperature
+  selective_analysis.py  part 3 (figures 12-13, results/week3/)
 tests/
   test_week1.py     30 tests against OpenCV / scikit-image and hand-worked cases
-  test_model.py     4 tests for the CNN and the augmentations
+  test_model.py     6 tests for the CNN and the augmentations, incl. JPEG simulator vs OpenCV
+  test_selective.py 8 tests for the selective-prediction metrics
 results/
   figures/          all figures in this README
   *.json            every number quoted in this README
@@ -246,7 +297,7 @@ results/
 python -m venv .venv
 .venv\Scripts\activate             # Windows  (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
-python -m pytest -q tests           # 34 tests (4 need PyTorch)
+python -m pytest -q tests           # 44 tests (6 need PyTorch)
 python src/week1_figures.py         # figures 01-07, about 10 s
 
 # real H&E tiles (downloads PathMNIST 64x64, 1.07 GB, from Zenodo)
@@ -255,11 +306,12 @@ curl -L -o data/pathmnist/pathmnist_64.npz "https://zenodo.org/records/10519652/
 python src/real_he.py               # figure 08, about 20 s
 
 # part 2 (needs PyTorch; a CUDA GPU makes it ~15x faster than a laptop CPU)
-for arm in none macenko reinhard hedaug; do python src/train.py --arm $arm --seeds 0 1 2; done   # ~50 min on an RTX 3050
+for arm in none macenko reinhard hedaug robust; do python src/train.py --arm $arm --seeds 0 1 2; done   # ~65 min on an RTX 3050
 python src/evaluate_shift.py        # figure 09, ~5 min
 python src/plot_training.py         # figure 10
 python src/shift_examples.py        # figure 11
 python src/jpeg_chroma_check.py     # JPEG 4:2:0 vs 4:4:4 check
+python src/selective_analysis.py    # part 3: figures 12-13, seconds
 ```
 
 Figures 01–07 need only the sample images that ship with scikit-image. Tested on Python 3.12 (CI) and 3.14 (Windows laptop, PyTorch 2.9.1 + CUDA 12.8, RTX 3050 Laptop GPU 4 GB). Dependencies: NumPy, SciPy, OpenCV (headless), scikit-image, Matplotlib, pytest; PyTorch for part 2.
@@ -270,6 +322,7 @@ Figures 01–07 need only the sample images that ship with scikit-image. Tested 
 - The coin-counting fix was tuned on the image it is shown on.
 - The implementations favour clarity over speed; OpenCV is much faster.
 - Part 2 uses one small CNN, 64×64 tiles, one dataset and simulated shifts. The stain shift uses the same stain model as Macenko, which flatters Macenko. Real cross-lab data would be the real test.
+- The robust arm was designed after the first four arms had been evaluated on the test shifts, so its numbers on stain, blur and JPEG are optimistic; the held-out noise family and the out-of-range strongest levels are the fairer check. A real second lab or scanner would be the real one.
 - Three seeds give a rough spread, not a confidence interval. All conditions were evaluated on the same 7,180 test tiles.
 - For a few nearly unstained tiles Macenko's scaling overflows (NumPy warnings) and the output saturates to white; such tiles are rare but not excluded.
 
@@ -284,6 +337,8 @@ Figures 01–07 need only the sample images that ship with scikit-image. Tested 
 7. J. N. Kather et al. Predicting survival from colorectal cancer histology slides using deep learning. *PLOS Medicine*, 2019. (Source of the PathMNIST tiles.)
 8. J. Yang et al. MedMNIST v2: a large-scale lightweight benchmark for 2D and 3D biomedical image classification. *Scientific Data*, 2023.
 9. D. Tellez et al. Quantifying the effects of data augmentation and stain color normalization in convolutional neural networks for computational pathology. *Medical Image Analysis*, 58, 2019.
+10. W. Liu, X. Wang, J. Owens, Y. Li. Energy-based out-of-distribution detection. *NeurIPS*, 2020.
+11. Y. Geifman, R. El-Yaniv. Selective classification for deep neural networks. *NeurIPS*, 2017.
 
 ## Author
 

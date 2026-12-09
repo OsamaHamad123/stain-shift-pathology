@@ -14,8 +14,8 @@ import normalize_batch as nb
 import shifts
 from model import CLASSES, ROOT, load_split
 
-ARMS = ("none", "macenko", "reinhard")   # hedaug sees the same tiles as none
-NAMES = {"none": "as given (none, hedaug)", "macenko": "after Macenko", "reinhard": "after Reinhard"}
+ARMS = ("none", "macenko", "reinhard")   # hedaug and robust see the same tiles as none
+NAMES = {"none": "as given (none, hedaug, robust)", "macenko": "after Macenko", "reinhard": "after Reinhard"}
 
 
 def main(index: int = 3):

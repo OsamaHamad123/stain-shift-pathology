@@ -25,9 +25,9 @@ import normalize_batch as nb
 import shifts
 from model import ROOT, SmallCNN, load_split, predict_logits
 
-COLORS = {"none": "#257de0", "macenko": "#f47230", "reinhard": "#00b894", "hedaug": "#f2a600"}
+COLORS = {"none": "#257de0", "macenko": "#f47230", "reinhard": "#00b894", "hedaug": "#f2a600", "robust": "#8e44ad"}
 LABELS = {"none": "no normalisation", "macenko": "Macenko", "reinhard": "Reinhard",
-          "hedaug": "stain augmentation"}
+          "hedaug": "stain augmentation", "robust": "robust augmentation"}
 
 
 def main():
@@ -85,7 +85,7 @@ def main():
         {"levels": shifts.LEVELS, "per_seed": acc, "summary": summary,
          "tiles_left_unchanged": unchanged, "test_tiles": int(len(test_y))}, indent=2))
 
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(15, 3.8), sharey=True)
     for ax, name in zip(axes, shifts.SHIFTS):
         xs = [0, 1, 2, 3]
         for arm in nb.ARMS:
@@ -99,7 +99,7 @@ def main():
         ticks = ["clean"] + [str(v) if name != "stain" else f"{v[0]:.0f}°×{v[1]}" for v in shifts.LEVELS[name]]
         ax.set_xticks(xs, ticks, fontsize=8)
         ax.set_title({"stain": "stain shift (rotation × amount)", "blur": "blur (σ px)",
-                      "jpeg": "JPEG quality"}[name], fontsize=10)
+                      "jpeg": "JPEG quality", "noise": "noise σ (held out)"}[name], fontsize=10)
         ax.grid(alpha=0.25)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("test accuracy (%)")

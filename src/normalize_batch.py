@@ -1,7 +1,8 @@
 """Stain-normalise whole arrays of tiles with targets fitted on training tiles.
 
-Arms: "none" (raw tiles), "macenko", "reinhard", and "hedaug" (raw tiles at
-test time; the model was trained with random stain augmentation instead). Tiles where Macenko cannot
+Arms: "none" (raw tiles), "macenko", "reinhard", "hedaug" (raw tiles at
+test time; the model was trained with random stain augmentation instead) and
+"robust" (raw tiles; trained with stain-colour, blur and JPEG augmentation). Tiles where Macenko cannot
 estimate stains (mostly fat or empty background) are left unchanged and counted.
 """
 from __future__ import annotations
@@ -10,7 +11,7 @@ import numpy as np
 
 import stain
 
-ARMS = ("none", "macenko", "reinhard", "hedaug")
+ARMS = ("none", "macenko", "reinhard", "hedaug", "robust")
 
 
 def fit_targets(train_tiles: np.ndarray, n: int = 2000, seed: int = 0) -> dict:
@@ -30,7 +31,7 @@ def normalize(tiles: np.ndarray, arm: str, targets: dict, inplace: bool = False)
     inplace=True overwrites `tiles` tile by tile, which saves a second copy of
     the 1.1 GB training set in memory.
     """
-    if arm in ("none", "hedaug"):
+    if arm in ("none", "hedaug", "robust"):
         return tiles, 0
     out, failed = (tiles if inplace else np.empty_like(tiles)), 0
     for i, t in enumerate(tiles):

@@ -4,6 +4,7 @@
     python src/train.py --arm macenko --seeds 0 1 2
     python src/train.py --arm reinhard --seeds 0 1 2
     python src/train.py --arm hedaug --seeds 0 1 2    # stain augmentation, no normalisation
+    python src/train.py --arm robust --seeds 0 1 2    # stain colour + blur + JPEG augmentation
 
 Hyper-parameters are fixed in advance and are the same for every arm. The test
 set is not touched here. Checkpoints go to checkpoints/, per-epoch logs to
@@ -21,7 +22,7 @@ import torch
 import torch.nn.functional as F
 
 import normalize_batch as nb
-from model import ROOT, SmallCNN, augment, hed_jitter, load_split, predict_logits, to_input
+from model import ROOT, SmallCNN, augment, hed_jitter, load_split, predict_logits, robust_augment, to_input
 
 
 def train_one(arm, seed, train_x, train_y, val_x, val_y, args, device):
@@ -54,7 +55,8 @@ def train_one(arm, seed, train_x, train_y, val_x, val_y, args, device):
             tiles = gx[idx]
             if arm == "hedaug":
                 tiles = hed_jitter(tiles, generator=gen)
-            x = augment(to_input(tiles)).contiguous(memory_format=layout)
+            x = robust_augment(tiles, generator=gen) if arm == "robust" else to_input(tiles)
+            x = augment(x).contiguous(memory_format=layout)
             y = gy[idx]
             # Mixed precision: convolutions run in bfloat16 (about 2x less memory
             # traffic on the GPU); weights and the optimiser stay in float32.
